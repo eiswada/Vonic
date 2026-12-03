@@ -15,11 +15,11 @@
   ],
   "routes": [
     {
-      "src": "/(build|assets)/(.*)",
-      "dest": "/public/$1/$2"
+      "src": "/build/(.*)",
+      "dest": "/public/build/$1"
     },
     {
-      "src": "/(.*\\.(css|js|ico|png|jpg|jpeg|svg|woff2?))$",
+      "src": "/(.*\\.(css|js|ico|png|jpg|jpeg|svg|woff|woff2|ttf|map))$",
       "dest": "/public/$1"
     },
     {
