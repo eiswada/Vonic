@@ -8,9 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('partisipasi', function (Blueprint $table) {
-            $table->string('pilihan_kelompok', 255)->nullable()->change();
-        });
+        if (Schema::hasColumn('partisipasi', 'pilihan_kelompok')) {
+            Schema::table('partisipasi', function (Blueprint $table) {
+                $table->string('pilihan_kelompok', 255)->nullable()->change();
+            });
+        } else {
+            Schema::table('partisipasi', function (Blueprint $table) {
+                $table->string('pilihan_kelompok', 255)->nullable();
+            });
+        }
 
         Schema::table('paket_wisata', function (Blueprint $table) {
             if (!Schema::hasColumn('paket_wisata', 'hidden_from_library')) {
