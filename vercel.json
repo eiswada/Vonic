@@ -3,7 +3,7 @@
   "builds": [
     {
       "src": "api/index.php",
-      "use": "vercel-php@0.7.1"
+      "use": "vercel-php@0.7.3"
     },
     {
       "src": "package.json",
@@ -15,8 +15,12 @@
   ],
   "routes": [
     {
-      "src": "/build/(.*)",
-      "dest": "/public/build/$1"
+      "src": "/(build|assets)/(.*)",
+      "dest": "/public/$1/$2"
+    },
+    {
+      "src": "/(.*\\.(css|js|ico|png|jpg|jpeg|svg|woff2?))$",
+      "dest": "/public/$1"
     },
     {
       "src": "/(.*)",
