@@ -405,11 +405,6 @@
 
             async init() {
                 const token = localStorage.getItem('vonic_token');
-                // Guard dinonaktifkan sementara untuk preview tampilan
-                // if (!token) {
-                //     window.location.href = '{{ route('login') }}';
-                //     return;
-                // }
                 const headers = token
                     ? { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
                     : { 'Accept': 'application/json' };
@@ -430,7 +425,7 @@
                     } catch (e) { }
                 } catch (e) {
                     if (!this.profile || !this.profile.nama) {
-                        this.errorMsg = token ? 'Gagal memuat data profil.' : 'Silakan login terlebih dahulu untuk melihat data profil.';
+                        this.errorMsg = 'Data profil belum tersedia saat ini.';
                     }
                 } finally {
                     this.loading = false;

@@ -19,7 +19,7 @@ class KelolaAdminController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $query = User::whereIn('role', ['master_admin', 'admin'])
-            ->orderByRaw("FIELD(role, 'master_admin', 'admin')")
+            ->orderByRaw('CASE role WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END', ['master_admin', 'admin'])
             ->orderBy('nama');
 
         if ($search !== '') {
