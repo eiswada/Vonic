@@ -22,11 +22,12 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email'    => 'required|email',
+            'email'    => 'required|email|ends_with:@mail.ugm.ac.id',
             'password' => 'required|string|min:6',
         ], [
-            'email.required'    => 'Email wajib diisi.',
+            'email.required'    => 'Email institusi wajib diisi.',
             'email.email'       => 'Format email tidak valid.',
+            'email.ends_with'   => 'Email admin wajib menggunakan domain @mail.ugm.ac.id.',
             'password.required' => 'Kata sandi wajib diisi.',
             'password.min'      => 'Kata sandi minimal berjumlah 6 karakter.',
         ]);
@@ -76,10 +77,11 @@ class AuthController extends Controller
     public function sendResetLink(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'email' => 'required|email|ends_with:@mail.ugm.ac.id',
         ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.email'    => 'Format email tidak valid.',
+            'email.required'  => 'Email institusi wajib diisi.',
+            'email.email'     => 'Format email tidak valid.',
+            'email.ends_with' => 'Email admin wajib menggunakan domain @mail.ugm.ac.id.',
         ]);
 
         $email = strtolower(trim($request->email));
@@ -121,11 +123,12 @@ class AuthController extends Controller
     {
         $request->validate([
             'token'    => 'required|string',
-            'email'    => 'required|email',
+            'email'    => 'required|email|ends_with:@mail.ugm.ac.id',
             'password' => ['required', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^A-Za-z0-9]/', 'confirmed'],
         ], [
-            'email.required'     => 'Email wajib diisi.',
+            'email.required'     => 'Email institusi wajib diisi.',
             'email.email'        => 'Format email tidak valid.',
+            'email.ends_with'    => 'Email admin wajib menggunakan domain @mail.ugm.ac.id.',
             'password.required'  => 'Kata sandi baru wajib diisi.',
             'password.min'       => 'Kata sandi minimal 8 karakter.',
             'password.regex'     => 'Kata sandi harus mengandung huruf besar, huruf kecil, angka, dan karakter spesial.',
