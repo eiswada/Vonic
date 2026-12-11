@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="turbo-cache-control" content="no-cache">
     <title>@yield('title', 'Beranda') | Vonic</title>
+    <script>
+        if (!localStorage.getItem('vonic_token')) {
+            window.location.replace('/user-login');
+        }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
