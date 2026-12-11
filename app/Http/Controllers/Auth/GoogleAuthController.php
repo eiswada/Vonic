@@ -17,7 +17,7 @@ class GoogleAuthController extends Controller
     {
         return Socialite::driver('google')
             ->scopes(['openid', 'profile', 'email'])
-            ->with(['hd' => 'mail.ugm.ac.id']) // hosted domain hint — tampilkan akun UGM dulu
+            ->with(['hd' => 'mail.ugm.ac.id', 'prompt' => 'select_account']) // selalu tampilkan pilih akun UGM
             ->redirect();
     }
 
