@@ -96,6 +96,7 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '2 Hari',
                     'benefit'           => 'Bus Pariwisata AC, Penginapan Homestay, Makan 4x, Tiket Wisata, Dokumentasi',
                     'harga'             => 850000,
+                    'foto'              => '/images/polling/wisata/wisata-1.jpg',
                 ],
                 [
                     'nama_destinasi'    => 'Bromo Sunrise & Malang',
@@ -106,6 +107,7 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '3 Hari',
                     'benefit'           => 'Bus Eksekutif, Jeep Bromo, Hotel Bintang 3, Makan 6x, Tour Guide',
                     'harga'             => 1450000,
+                    'foto'              => '/images/polling/wisata/wisata-2.jpg',
                 ],
                 [
                     'nama_destinasi'    => 'Pantai Indrayanti & HeHa Sky View',
@@ -116,11 +118,12 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '1 Hari',
                     'benefit'           => 'Bus Pariwisata, Makan Siang Seafood, Snack, Tiket Masuk, Banner Kegiatan',
                     'harga'             => 350000,
+                    'foto'              => '/images/polling/wisata/wisata-3.jpg',
                 ],
             ],
             kaosList: [
-                ['nama_desain' => 'DTEDI Heritage Navy'],
-                ['nama_desain' => 'SV UGM Minimalist Cream'],
+                ['nama_desain' => 'DTEDI Heritage Navy', 'foto' => '/images/polling/kaos/kaos-1.jpg'],
+                ['nama_desain' => 'SV UGM Minimalist Cream', 'foto' => '/images/polling/kaos/kaos-2.jpg'],
             ]
         );
 
@@ -168,6 +171,7 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '2 Hari',
                     'benefit'           => 'Bus Pariwisata, Resort Villa, Outbound Team Building, Makan 4x, Dokumentasi',
                     'harga'             => 750000,
+                    'foto'              => '/images/polling/wisata/wisata-4.jpg',
                 ],
                 [
                     'nama_destinasi'    => 'Kota Batu & Museum Angkut',
@@ -178,6 +182,7 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '3 Hari',
                     'benefit'           => 'Bus Eksekutif, Hotel Bintang 4, Tiket Jatim Park & Museum Angkut, Makan 6x',
                     'harga'             => 1350000,
+                    'foto'              => '/images/polling/wisata/wisata-5.jpg',
                 ],
                 [
                     'nama_destinasi'    => 'Karimunjawa Island Hopping',
@@ -188,12 +193,13 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '3 Hari',
                     'benefit'           => 'Kapal Cepat Express Bahari, Penginapan Pantai, Snorkeling & BBQ, Makan 6x',
                     'harga'             => 1600000,
+                    'foto'              => '/images/polling/wisata/wisata-6.jpg',
                 ],
             ],
             kaosList: [
-                ['nama_desain' => 'Vonic Tech Blue'],
-                ['nama_desain' => 'DTEDI Adventure Olive'],
-                ['nama_desain' => 'UGM Classic Maroon'],
+                ['nama_desain' => 'Vonic Tech Blue', 'foto' => '/images/polling/kaos/kaos-3.jpg'],
+                ['nama_desain' => 'DTEDI Adventure Olive', 'foto' => '/images/polling/kaos/kaos-4.jpg'],
+                ['nama_desain' => 'UGM Classic Maroon', 'foto' => '/images/polling/kaos/kaos-5.jpg'],
             ]
         );
 
@@ -240,6 +246,7 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '2 Hari',
                     'benefit'           => 'Ruang Rapat, Penginapan, Coffee Break, Makan 4x, Fasilitator Outbound',
                     'harga'             => 600000,
+                    'foto'              => '/images/polling/wisata/wisata-7.jpg',
                 ],
                 [
                     'nama_destinasi'    => 'Kopeng Treetop & Merbabu View',
@@ -250,11 +257,12 @@ class PollingSeeder extends Seeder
                     'durasi_perjalanan' => '2 Hari',
                     'benefit'           => 'Transportasi Bus, Aula Rapat, Treetop Adventure, Makan 4x',
                     'harga'             => 720000,
+                    'foto'              => '/images/polling/wisata/wisata-8.jpg',
                 ],
             ],
             kaosList: [
-                ['nama_desain' => 'Polo DTEDI Charcoal'],
-                ['nama_desain' => 'Polo SV UGM White'],
+                ['nama_desain' => 'Polo DTEDI Charcoal', 'foto' => '/images/polling/kaos/kaos-6.jpg'],
+                ['nama_desain' => 'Polo SV UGM White', 'foto' => '/images/polling/kaos/kaos-7.jpg'],
             ]
         );
 
@@ -415,7 +423,7 @@ class PollingSeeder extends Seeder
                 'durasi_perjalanan' => $w['durasi_perjalanan'],
                 'benefit'           => $w['benefit'],
                 'harga'             => $w['harga'],
-                'foto'              => null,
+                'foto'              => $w['foto'] ?? null,
             ];
             if ($hasKategori) {
                 $payload['kategori'] = $w['kategori'] ?? null;
@@ -435,17 +443,15 @@ class PollingSeeder extends Seeder
         }
         $periode->paketWisata()->syncWithoutDetaching($paketIds);
 
-        if ($periode->desainKaos()->count() === 0) {
-            $kaosIds = [];
-            foreach ($kaosList as $k) {
-                $kaos = DesainKaos::firstOrCreate(
-                    ['nama_desain' => $k['nama_desain']],
-                    ['foto' => null]
-                );
-                $kaosIds[] = $kaos->id_kaos;
-            }
-            $periode->desainKaos()->syncWithoutDetaching($kaosIds);
+        $kaosIds = [];
+        foreach ($kaosList as $k) {
+            $kaos = DesainKaos::updateOrCreate(
+                ['nama_desain' => $k['nama_desain']],
+                ['foto' => $k['foto'] ?? null]
+            );
+            $kaosIds[] = $kaos->id_kaos;
         }
+        $periode->desainKaos()->syncWithoutDetaching($kaosIds);
 
         return $periode;
     }
