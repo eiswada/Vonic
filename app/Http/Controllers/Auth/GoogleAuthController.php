@@ -53,9 +53,12 @@ class GoogleAuthController extends Controller
                 ->with('error', 'Email Anda belum terdaftar di daftar Akun Pengguna DTEDI UGM. Silakan hubungi Admin.');
         }
 
-        if (strtolower((string) ($user->status ?? 'aktif')) === 'nonaktif') {
+        if (! $user->isAktif()) {
+            $blokir = strtolower((string) $user->status) === 'blokir';
             return redirect()->route('user.login')
-                ->with('error', 'Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi Admin DTEDI UGM.');
+                ->with('error', $blokir
+                    ? 'Akun Anda diblokir. Silakan hubungi Admin DTEDI UGM.'
+                    : 'Akun Anda sedang dinonaktifkan oleh Admin. Silakan hubungi Admin DTEDI UGM.');
         }
 
         // Buat Sanctum token

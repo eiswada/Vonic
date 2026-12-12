@@ -54,10 +54,11 @@ class AuthController extends Controller
             ], 401);
         }
 
-        if (strtolower((string) ($user->status ?? 'aktif')) === 'nonaktif') {
+        if (! $user->isAktif()) {
+            $blokir = strtolower((string) $user->status) === 'blokir';
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda sedang dinonaktifkan oleh admin.',
+                'message' => $blokir ? 'Akun Anda diblokir oleh admin.' : 'Akun Anda sedang dinonaktifkan oleh admin.',
                 'data' => null
             ], 403);
         }
@@ -97,7 +98,7 @@ class AuthController extends Controller
 
         $request->validate([
             'nama'    => 'sometimes|required|string|max:255',
-            'no_telp' => 'nullable|string|max:20',
+            'no_telp' => 'nullable|string|max:13',
             'foto'    => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 

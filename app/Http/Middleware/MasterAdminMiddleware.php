@@ -11,9 +11,12 @@ class MasterAdminMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!Auth::check() || !Auth::user()->isMasterAdmin()) {
+        /** @var \App\Models\User|null $user */
+        $user = $request->user();
+
+        if (! $user || ! $user->isMasterAdmin()) {
             return redirect()->route('admin.dashboard')
-                ->with('error', 'Akses ditolak. Halaman ini khusus Master Admin.');
+                ->with('warning', 'Menu Kelola Admin hanya dapat diakses oleh Master Admin.');
         }
 
         return $next($request);

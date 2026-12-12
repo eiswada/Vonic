@@ -86,13 +86,16 @@ class ProfilController extends Controller
             $adminUser->email = $request->email;
             if ($request->filled('password')) {
                 $request->validate([
-                    'password' => ['min:8', 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^A-Za-z0-9]/', 'confirmed'],
+                    'current_password' => ['required', 'current_password'],
+                    'password'         => User::passwordRules(),
                 ], [
-                    'password.min'       => 'Password minimal 8 karakter.',
-                    'password.regex'     => 'Password harus mengandung huruf besar, huruf kecil, angka, dan karakter spesial.',
-                    'password.confirmed' => 'Konfirmasi password tidak cocok.',
+                    'current_password.required'         => 'Kata sandi saat ini wajib diisi.',
+                    'current_password.current_password' => 'Kata sandi saat ini salah.',
+                    'password.regex'                    => User::PASSWORD_MESSAGE,
+                    'password.confirmed'                => 'Konfirmasi kata sandi tidak cocok.',
                 ]);
                 $adminUser->password = Hash::make($request->password);
+                $adminUser->must_change_password = false;
             }
             if ($request->input('remove_foto') === '1') {
                 $adminUser->foto = null;

@@ -51,6 +51,16 @@ class AuthController extends Controller
             return back()->withErrors(['password' => 'Kata sandi yang Anda masukkan salah.'])->withInput();
         }
 
+        if (! $user->isAktif()) {
+            $msg = strtolower((string) $user->status) === 'blokir'
+                ? 'Akun Anda diblokir. Hubungi Master Admin.'
+                : 'Akun Anda dinonaktifkan. Hubungi Master Admin.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            return back()->withErrors(['email' => $msg])->withInput();
+        }
+
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
@@ -124,14 +134,13 @@ class AuthController extends Controller
         $request->validate([
             'token'    => 'required|string',
             'email'    => 'required|email|ends_with:@mail.ugm.ac.id',
-            'password' => ['required', 'string', 'min:8', 'regex:/[A-Z]/', 'regex:/[a-z]/', 'regex:/[0-9]/', 'regex:/[^A-Za-z0-9]/', 'confirmed'],
+            'password' => User::passwordRules(),
         ], [
             'email.required'     => 'Email institusi wajib diisi.',
             'email.email'        => 'Format email tidak valid.',
             'email.ends_with'    => 'Email admin wajib menggunakan domain @mail.ugm.ac.id.',
             'password.required'  => 'Kata sandi baru wajib diisi.',
-            'password.min'       => 'Kata sandi minimal 8 karakter.',
-            'password.regex'     => 'Kata sandi harus mengandung huruf besar, huruf kecil, angka, dan karakter spesial.',
+            'password.regex'     => User::PASSWORD_MESSAGE,
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
@@ -153,7 +162,8 @@ class AuthController extends Controller
             ],
             function (User $user, string $password) {
                 $user->forceFill([
-                    'password' => Hash::make($password),
+                    'password'             => Hash::make($password),
+                    'must_change_password' => false,
                 ])->save();
             }
         );
