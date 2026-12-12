@@ -6,18 +6,55 @@ use App\Http\Controllers\Controller;
 use App\Models\Notifikasi;
 use App\Models\PeriodePolling;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PollingController extends Controller
 {
+    /**
+     * Hapus data sensitif (id_user, final_snapshot, waktu_submit, pilihan_kelompok)
+     * sebelum dikirim ke endpoint publik / portal sivitas.
+     */
+    private function sanitizePeriodeForPublic(PeriodePolling $periode): PeriodePolling
+    {
+        $config = is_array($periode->config) ? $periode->config : [];
+        unset($config['final_snapshot']);
+        if (!empty($config['kaos']['chart_image'])) {
+            $img = $config['kaos']['chart_image'];
+            $config['kaos']['chart_image_url'] = (str_starts_with($img, 'http://') || str_starts_with($img, 'https://') || str_starts_with($img, '/'))
+                ? $img
+                : url('storage/' . $img);
+        }
+        $periode->setAttribute('config', $config);
+
+        $partisipasi = $periode->relationLoaded('partisipasi')
+            ? $periode->partisipasi
+            : $periode->partisipasi()->get(['id_periode', 'id_paket', 'id_kaos']);
+
+        $periode->setAttribute('partisipan_count', $partisipasi->count());
+
+        $isPublicResult = $periode->status === 'selesai' && (bool) ($periode->is_public ?? true);
+        $anonVotes = $isPublicResult
+            ? $partisipasi->map(fn ($p) => [
+                'id_paket' => $p->id_paket,
+                'id_kaos'  => $p->id_kaos,
+            ])->values()
+            : collect();
+
+        $periode->setRelation('partisipasi', $anonVotes);
+
+        return $periode;
+    }
+
     public function index()
     {
         $periode = PeriodePolling::with([
             'paketWisata.galeri',
             'desainKaos.galeri',
-            'partisipasi',
+            'partisipasi:id_periode,id_paket,id_kaos',
         ])
             ->orderBy('tanggal_mulai', 'desc')
-            ->get();
+            ->get()
+            ->map(fn (PeriodePolling $p) => $this->sanitizePeriodeForPublic($p));
 
         return response()->json([
             'success' => true,
@@ -31,7 +68,7 @@ class PollingController extends Controller
         $periode = PeriodePolling::with([
             'paketWisata.galeri',
             'desainKaos.galeri',
-            'partisipasi',
+            'partisipasi:id_periode,id_paket,id_kaos',
         ])->find($id);
 
         if (!$periode) {
@@ -41,6 +78,8 @@ class PollingController extends Controller
                 'data' => null
             ], 404);
         }
+
+        $this->sanitizePeriodeForPublic($periode);
 
         // Cek status voting user jika terautentikasi
         $user = auth('sanctum')->user() ?? $request->user();
@@ -66,7 +105,7 @@ class PollingController extends Controller
         $periode = PeriodePolling::with([
             'paketWisata.galeri',
             'desainKaos.galeri',
-            'partisipasi',
+            'partisipasi:id_periode,id_paket,id_kaos',
         ])->find($id);
 
         if (!$periode) {
@@ -77,14 +116,8 @@ class PollingController extends Controller
             ], 404);
         }
 
+        $this->sanitizePeriodeForPublic($periode);
         $config = is_array($periode->config) ? $periode->config : [];
-        if (!empty($config['kaos']['chart_image'])) {
-            $img = $config['kaos']['chart_image'];
-            $config['kaos']['chart_image_url'] = (str_starts_with($img, 'http://') || str_starts_with($img, 'https://') || str_starts_with($img, '/'))
-                ? $img
-                : url('storage/' . $img);
-        }
-        $periode->setAttribute('config', $config);
 
         $configuredSizes = $config['kaos']['sizes'] ?? [];
         if (is_array($configuredSizes) && count($configuredSizes) > 0) {
@@ -129,10 +162,10 @@ class PollingController extends Controller
     public function vote(Request $request, $id)
     {
         $authUser = auth('sanctum')->user() ?? $request->user();
-        if ($authUser && strtolower((string) ($authUser->status ?? 'aktif')) === 'nonaktif') {
+        if ($authUser && ! $authUser->isAktif()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda sedang dinonaktifkan sehingga tidak dapat memberikan suara.',
+                'message' => 'Akun Anda tidak aktif atau diblokir sehingga tidak dapat memberikan suara.',
                 'data' => null
             ], 403);
         }
@@ -226,32 +259,41 @@ class PollingController extends Controller
             ], 422);
         }
 
-        $sudahVote = \App\Models\Partisipasi::where('id_user', $request->user()->id_user)
-            ->where('id_periode', $id)
-            ->exists();
+        $partisipasi = DB::transaction(function () use ($request, $id, $resolvedUkuran) {
+            $sudahVote = \App\Models\Partisipasi::where('id_user', $request->user()->id_user)
+                ->where('id_periode', $id)
+                ->lockForUpdate()
+                ->exists();
 
-        if ($sudahVote) {
+            if ($sudahVote) {
+                return null;
+            }
+
+            $created = \App\Models\Partisipasi::create([
+                'id_user'          => $request->user()->id_user,
+                'id_periode'       => $id,
+                'id_paket'         => $request->id_paket,
+                'id_kaos'          => $request->id_kaos,
+                'pilihan_kelompok' => $request->input('pilihan_kelompok') ?: null,
+                'waktu_submit'     => now('Asia/Jakarta'),
+            ]);
+
+            foreach ($resolvedUkuran as $item) {
+                $created->detailUkuran()->create([
+                    'id_ukuran' => $item['id_ukuran'],
+                    'jumlah'    => $item['jumlah'],
+                ]);
+            }
+
+            return $created;
+        });
+
+        if (! $partisipasi) {
             return response()->json([
                 'success' => false,
                 'message' => 'Anda sudah melakukan voting pada periode ini.',
                 'data' => null
             ], 409);
-        }
-
-        $partisipasi = \App\Models\Partisipasi::create([
-            'id_user'          => $request->user()->id_user,
-            'id_periode'       => $id,
-            'id_paket'         => $request->id_paket,
-            'id_kaos'          => $request->id_kaos,
-            'pilihan_kelompok' => $request->input('pilihan_kelompok') ?: null,
-            'waktu_submit'     => now('Asia/Jakarta'),
-        ]);
-
-        foreach ($resolvedUkuran as $item) {
-            $partisipasi->detailUkuran()->create([
-                'id_ukuran' => $item['id_ukuran'],
-                'jumlah' => $item['jumlah'],
-            ]);
         }
 
         // Notif ke user: voting berhasil disimpan
@@ -347,6 +389,8 @@ class PollingController extends Controller
                 'data' => null
             ], 404);
         }
+
+        $this->sanitizePeriodeForPublic($periode);
 
         $ambilHasil = function ($kategori = null) use ($id) {
 

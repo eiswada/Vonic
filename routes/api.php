@@ -1,9 +1,32 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PollingController;
 use App\Http\Controllers\Api\NotifikasiController;
+
+// Cron endpoint untuk memicu reminder H-1 & auto-close polling (07.00 WIB)
+Route::get('/cron/polling-reminder', function (Request $request) {
+    $expected = (string) env('CRON_SECRET', '');
+    $provided = (string) ($request->header('X-Cron-Secret') ?: $request->query('secret', ''));
+
+    if ($expected === '' || $provided === '' || ! hash_equals($expected, $provided)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Forbidden.',
+        ], 403);
+    }
+
+    Artisan::call('notif:polling-reminder');
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Polling reminder executed.',
+        'output'  => trim(Artisan::output()),
+    ]);
+});
 
 Route::post('/login', [AuthController::class, 'loginUser']);
 

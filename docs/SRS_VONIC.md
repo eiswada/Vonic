@@ -1,662 +1,668 @@
-# Software Requirements Specification
-**for**
-**VONIC — Sistem Informasi Pemilihan Destinasi Wisata Piknik (Voting Picnic)**
+# Software Requirements Specification (SRS)
+## Sistem Informasi Pemilihan Wisata & Kaos Karyawan (VONIC Web)
 
-**Version 1.0 (Revised & Verified against Codebase)**
-**Prepared by Kelompok 21**
-- Anjalina Rizky Salsabila – 25/564490/SV/26833
-- Putrie Araya Iswada – 25/557089/SV/26097
-- Ruhana Faiz Restiyanti – 25/557718/SV/26223
-- Kanaka Raina Ardany – 25/561058/SV/26507
-
-**Universitas Gadjah Mada**
-**Desember 2026**
+| Atribut Dokumen | Keterangan |
+| :--- | :--- |
+| **Nama Perangkat Lunak** | VONIC (Voting & Pemilihan Paket Wisata serta Kaos Karyawan) |
+| **Instansi / Pemilik Proyek** | Departemen Teknik Elektro dan Informatika (DTEDI), Sekolah Vokasi UGM |
+| **Standar Acuan** | ISO/IEC/IEEE 29148:2018 (*Systems and software engineering — Life cycle processes — Requirements engineering*) |
+| **ID Dokumen** | `SRS-VONIC-WEB-2026` |
+| **Versi Dokumen** | 1.1 |
+| **Tanggal Rilis** | 12 Desember 2026 |
+| **Lingkungan Produksi** | `https://vonic-navy.vercel.app` (Vercel Container + Neon PostgreSQL) |
+| **Status Dokumen** | Final — Siap Pengujian Kelengkapan & Kebenaran |
 
 ---
 
-## DAFTAR ISI
+## Daftar Isi
 
-1. **Pendahuluan**
-   - 1.1 Identitas Dokumen
-   - 1.2 Pengesahan Dokumen
-   - 1.3 Daftar Istilah
-   - 1.4 Logo
-   - 1.5 Latar Belakang
-   - 1.6 Dokumen Scope
-   - 1.7 System Overview
-   - 1.8 Environment Overview
-2. **Analisis Fitur**
-   - 2.1 Analisis User
-   - 2.2 Analisis Fitur
-3. **Unified Modeling Language (UML)**
-   - 3.1 Business Requirement
-   - 3.2 Use Case Diagram
-   - 3.3 Activity Diagram
-4. **Functional Requirements**
-   - 4.1 Modul User (Sivitas DTEDI)
-   - 4.2 Modul Admin & Master Admin
-5. **Rancangan Database**
-   - 5.1 Entity Relationship Diagram (ERD)
-   - 5.2 Penjelasan Entitas Utama & Tabel Pendukung
-   - 5.3 Ringkasan Penjelasan Relasi
-6. **Antarmuka Pengguna (User Interface & Acceptance Criteria)**
-   - 6.1 Halaman Akses User
-   - 6.2 Halaman Akses Admin & Master Admin
-7. **Reference**
+1. [Pendahuluan](#1-pendahuluan)
+2. [Deskripsi Umum](#2-deskripsi-umum)
+3. [Kebutuhan Fungsional](#3-kebutuhan-fungsional)
+4. [Kebutuhan Non-Fungsional](#4-kebutuhan-non-fungsional)
+5. [Kebutuhan Antarmuka Eksternal](#5-kebutuhan-antarmuka-eksternal)
+6. [Kebutuhan Lainnya](#6-kebutuhan-lainnya)
+7. [Verifikasi dan Validasi](#7-verifikasi-dan-validasi)
+8. [Lampiran](#8-lampiran)
+9. [Indeks](#9-indeks)
+
+---
+
+## Daftar Gambar
+
+Daftar ini memetakan seluruh diagram teknis dan tangkapan layar antarmuka (*Hi-Fi UI*) pada dokumen. Diagram teknis telah disediakan dalam format **Mermaid** di dalam dokumen dan dapat dirender menjadi gambar, sedangkan tangkapan layar Hi-Fi disediakan ruang kosong (*placeholder*) untuk disisipkan.
+
+| Kode Gambar | Judul Gambar | Bagian | Jenis & Isi yang Harus Disisipkan |
+| :--- | :--- | :--- | :--- |
+| **Gambar 2.1** | Diagram Konteks (*Context Diagram*) Sistem VONIC Web | [2.1](#21-perspektif-sistem-atau-produk) | Diagram aliran data antara Sivitas, Admin, Master Admin, Sistem VONIC Web, Google OAuth, Neon PostgreSQL, dan Server SMTP *(kode Mermaid tersedia)*. |
+| **Gambar 5.1** | Antarmuka Hi-Fi Portal Sivitas (Login & Beranda) | [5.1](#51-antarmuka-pengguna-user-interfaces) | Tangkapan layar Hi-Fi halaman `/user-login` dan `/home`. |
+| **Gambar 5.2** | Antarmuka Hi-Fi Portal Sivitas (Voting, Riwayat, & Profil) | [5.1](#51-antarmuka-pengguna-user-interfaces) | Tangkapan layar Hi-Fi halaman `/voting`, `/riwayat`, dan `/profile`. |
+| **Gambar 5.3** | Antarmuka Hi-Fi Panel Admin (Dashboard & Kelola Polling) | [5.1](#51-antarmuka-pengguna-user-interfaces) | Tangkapan layar Hi-Fi halaman `/admin/dashboard`, `/admin/polling/create`, `/admin/polling/aktif`, dan `/admin/polling/arsip`. |
+| **Gambar 5.4** | Antarmuka Hi-Fi Panel Admin (Kelola Akun, Kelola Admin, & Profil) | [5.1](#51-antarmuka-pengguna-user-interfaces) | Tangkapan layar Hi-Fi halaman `/admin/akun` (filter & pill status `Blokir`), `/admin/kelola-admin`, dan `/admin/profil`. |
+| **Gambar 8.1** | Diagram Arsitektur Deployment VONIC Web | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram arsitektur container FrankenPHP di Vercel, koneksi SSL ke Neon PostgreSQL, Google OAuth, dan SMTP *(kode Mermaid tersedia)*. |
+| **Gambar 8.2** | *Use Case Diagram* Sistem VONIC Web | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram Use Case yang memetakan interaksi aktor Sivitas, Admin, Master Admin, dan Sistem Penjadwal *(kode Mermaid tersedia)*. |
+| **Gambar 8.3** | *Entity Relationship Diagram* (ERD) Basis Data VONIC | [8.4](#84-lampiran-d-diagram-pendukung) | ERD 13 tabel inti basis data PostgreSQL beserta relasi kunci utama dan kunci tamu *(kode Mermaid tersedia)*. |
+| **Gambar 8.4** | *Sequence Diagram* — Autentikasi Sivitas, Penegakan `EnsureUserAktif`, & Notifikasi Login | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram sekuens alur Google OAuth, pengecekan status `aktif`/`nonaktif`/`blokir`, pencabutan token, email login, dan lonceng admin *(kode Mermaid tersedia)*. |
+| **Gambar 8.5** | *Sequence Diagram* — Login Admin, `must_change_password`, & Pembaruan Profil | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram sekuens alur login admin, pengalihan wajib ganti kata sandi oleh `AdminMiddleware`, dan validasi `current_password` *(kode Mermaid tersedia)*. |
+| **Gambar 8.6** | *Sequence Diagram* — Pelaksanaan Voting & Pencatatan Suara Sivitas | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram sekuens pemilihan paket wisata & ukuran kaos melalui `POST /api/polling/{id}/vote` hingga pengiriman notifikasi *(kode Mermaid tersedia)*. |
+| **Gambar 8.7** | *Class Diagram* Model Inti & Layanan Sistem VONIC | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram kelas model Eloquent (`User`, `PeriodePolling`, `Partisipasi`, `Notifikasi`, dll.) beserta atribut dan metode utama *(kode Mermaid tersedia)*. |
+| **Gambar 8.8** | *State Diagram* Siklus Hidup Periode Polling | [8.4](#84-lampiran-d-diagram-pendukung) | Diagram transisi status `Draft` → `Terjadwal` → `Aktif` → `Selesai` berdasarkan waktu `Asia/Jakarta` *(kode Mermaid tersedia)*. |
 
 ---
 
 ## 1. Pendahuluan
 
-### 1.1 Identitas Dokumen
+### 1.1 Tujuan (*Purpose*)
+Dokumen *Software Requirements Specification* (SRS) ini disusun sebagai kontrak spesifikasi resmi dan acuan tunggal (*single source of truth*) untuk perancangan, implementasi, pengujian, dan serah terima aplikasi web **VONIC** (*Voting & Pemilihan Paket Wisata serta Kaos Karyawan*) milik Departemen Teknik Elektro dan Informatika (DTEDI), Sekolah Vokasi UGM.
 
-| Atribut | Keterangan |
+Dokumen ini mematuhi standar **ISO/IEC/IEEE 29148:2018**, membedakan tingkat kebutuhan pemangku kepentingan (*Stakeholder Requirements*, `STR-xxx`) dan kebutuhan perangkat lunak (`FR-xxx`, `NFR-xxx`), serta menggunakan aturan kata kunci presisi:
+- **Harus (*Shall*)**: Menyatakan kebutuhan wajib yang mutlak dipenuhi dan diuji untuk penerimaan sistem.
+- **Sebaiknya (*Should*)**: Menyatakan kebutuhan yang sangat dianjurkan, dengan deviasi hanya diizinkan atas persetujuan tertulis pemangku kepentingan.
+- **Dapat (*May*)**: Menyatakan kapabilitas opsional yang diizinkan namun tidak wajib diuji sebagai syarat kelulusan rilis.
+
+### 1.2 Ruang Lingkup (*Scope*)
+**Dalam Ruang Lingkup (*In-Scope*):**
+1. **Portal Sivitas Berbasis Web**: Halaman `/user-login`, `/home`, `/voting`, `/riwayat`, `/profile`, dan `/notifikasi` untuk pemilih resmi DTEDI SV UGM (`role = user`, kategori `dosen` atau `tendik`).
+2. **REST API Internal (`/api/*`)**: Endpoint backend berbasis Laravel Sanctum yang dikonsumsi secara langsung oleh Portal Sivitas melalui `fetch` HTTP serta endpoint `/api/login` untuk klien terautentikasi.
+3. **Panel Administrasi Berbasis Web (`/admin/*`)**: Dashboard statistik, pembuatan dan penjadwalan polling, pengelolaan paket wisata dan desain/ukuran kaos, pemantauan polling aktif, pengumuman pemenang, ekspor rekap kaos, arsip polling, pengelolaan akun sivitas (termasuk status `aktif`, `nonaktif`, dan `blokir`), pengelolaan akun admin khusus Master Admin, profil admin, dan pusat notifikasi.
+4. **Otomasi & Keamanan**: Autentikasi Google OAuth UGM (`@mail.ugm.ac.id`), autentikasi email/kata sandi admin, penegakan `must_change_password`, kebijakan kata sandi seragam `User::passwordRules()`, reset kata sandi via SMTP port `587`, notifikasi email login (`LoginNotificationMail`), notifikasi lonceng in-app, serta perintah terjadwal `notif:polling-reminder`.
+
+**Di Luar Ruang Lingkup (*Out-of-Scope*):**
+1. Aplikasi mobile native (Android/iOS) dan distribusinya di Play Store / App Store.
+2. Modul pembayaran, penganggaran, atau pemesanan pihak ketiga kepada vendor wisata dan konveksi kaos.
+3. Integrasi langsung dengan sistem kepegawaian SIMASTER/SSO pusat UGM di luar layanan Google OAuth domain `@mail.ugm.ac.id`.
+
+### 1.3 Audiens yang Dituju dan Penggunaan Dokumen (*Intended Audience and Document Use*)
+| Peran | Cara Penggunaan Dokumen |
 | :--- | :--- |
-| **Nama File** | SRS Modul VONIC |
-| **No. Dokumen** | 1.0 |
+| **Project Manager / Klien (DTEDI SV UGM)** | Memvalidasi kesesuaian tujuan bisnis (`BG-xx`), menyetujui ruang lingkup (`1.2`), dan menandatangani kriteria penerimaan (`7.2`). |
+| **Business Analyst** | Memastikan seluruh kebutuhan pemangku kepentingan (`STR-xx`) diterjemahkan menjadi kebutuhan fungsional (`FR-xxx`) tanpa ambiguitas. |
+| **Developer** | Menggunakan rincian input, pemrosesan, output, batasan, dan skema data (`3`, `5`, `6.4`) sebagai spesifikasi teknis implementasi kode. |
+| **QA / Tester** | Menggunakan metrik terukur pada `FR-xxx`, `NFR-xxx`, `7.1`, dan Matriks Keterlacakan (`8.3`) untuk menyusun dan mengeksekusi kasus uji (`TC-xx`). |
 
-### 1.2 Pengesahan Dokumen
+### 1.4 Referensi (*References*)
+1. ISO/IEC/IEEE 29148:2018 — *Systems and software engineering — Life cycle processes — Requirements engineering*.
+2. Dokumentasi Resmi Laravel 12 — *Authentication, Sanctum, Validation, Mail, Eloquent ORM* (`https://laravel.com/docs`).
+3. Dokumentasi Laravel Socialite — *Google OAuth 2.0 Driver*.
+4. Dokumentasi Neon Serverless PostgreSQL & Vercel Container (`FrankenPHP` + `Caddy`).
+5. Repositori Resmi Aplikasi Web VONIC (`https://github.com/eiswada/Vonic.git`).
 
-Isi dokumen SRS (*Software Requirements Specification*) ini telah disusun, diterima, dipelajari, dan disahkan oleh nama-nama yang tercantum di bawah ini.
-
-**Disusun Oleh:**
-
-| Nama | Peran | Tanggal | Tanda Tangan | Catatan |
-| :--- | :--- | :---: | :---: | :---: |
-| Anjalina Rizky Salsabila | Project Manager | 00 Des 2026 | | |
-| Kanaka Raina Ardany | Front-End Developer | 00 Des 2026 | | |
-| Ruhana Faiz Restiyanti | Back-End Developer | 00 Des 2026 | | |
-| Putrie Araya Iswada | UI/UX Designer | 00 Des 2026 | | |
-
-**Diperiksa & Disetujui Oleh:**
-
-| Nama | Peran | Tanggal | Tanda Tangan | Catatan |
-| :--- | :--- | :---: | :---: | :---: |
-| xxxxxx | Product Owner | 00 Des 2026 | | |
-| Dzakiya Hakima Adila | Asisten Praktikum | 00 Des 2026 | | |
-
-### 1.3 Daftar Istilah
-
-Daftar istilah yang terdapat pada pengembangan sistem **VONIC** adalah sebagai berikut:
-
-| Istilah | Definisi |
+### 1.5 Definisi, Akronim, dan Singkatan (*Definitions, Acronyms, and Abbreviations*)
+| Akronim / Istilah | Kepanjangan / Definisi |
 | :--- | :--- |
-| **VONIC** | *Voting Picnic*, platform berbasis web untuk pemungutan suara destinasi wisata piknik, kelompok peserta, desain kaos, dan ukuran kaos bagi sivitas DTEDI SV UGM. |
-| **DTEDI** | Departemen Teknik Elektro dan Informatika, Sekolah Vokasi, Universitas Gadjah Mada. |
-| **Sivitas** | Pemilih resmi yang terdiri atas Dosen dan Tenaga Kependidikan (Tendik) DTEDI SV UGM. |
-| **ERD** | *Entity-Relationship Diagram*, diagram visual untuk memodelkan struktur entitas dan relasi antar tabel pada basis data. |
-| **Business Requirement** | Uraian proses bisnis yang berjalan pada aplikasi beserta peran (*role*) pengguna yang terlibat. |
-| **Use Case Diagram** | Representasi visual fungsionalitas sistem yang menunjukkan interaksi antara aktor dengan fitur sistem. |
-| **Activity Diagram** | Diagram visual yang menggambarkan alur aktivitas, percabangan keputusan, dan aliran kontrol dalam sistem. |
-| **Functional Requirement** | Spesifikasi fungsi dan perilaku sistem yang harus dipenuhi untuk memenuhi kebutuhan pengguna dan bisnis. |
-| **UI** | *User Interface*, antarmuka visual tempat pengguna berinteraksi langsung dengan sistem (tombol, formulir, kartu, tabel, navigasi). |
-| **PK / FK** | *Primary Key* (pengidentifikasi unik baris tabel) dan *Foreign Key* (atribut penghubung ke Primary Key tabel lain). |
-| **SSO / OAuth** | Mekanisme autentikasi tunggal menggunakan Google OAuth untuk memverifikasi akun email institusi `@mail.ugm.ac.id`. |
-| **Sanctum** | Paket autentikasi API berbasis token pada Laravel yang digunakan untuk mengamankan endpoint API VONIC. |
+| **VONIC** | Sistem Informasi Pemilihan Paket Wisata dan Kaos Karyawan DTEDI SV UGM. |
+| **DTEDI** | Departemen Teknik Elektro dan Informatika, Sekolah Vokasi Universitas Gadjah Mada. |
+| **BG / STR** | *Business Goal* (Tujuan Bisnis) / *Stakeholder Requirement* (Kebutuhan Pemangku Kepentingan). |
+| **FR / NFR** | *Functional Requirement* (Kebutuhan Fungsional) / *Non-Functional Requirement* (Kebutuhan Non-Fungsional). |
+| **SSO / OAuth 2.0** | *Single Sign-On* / protokol otorisasi terbuka menggunakan akun Google `@mail.ugm.ac.id`. |
+| **Sanctum** | Sistem autentikasi token API pada Laravel (`Bearer Token`) untuk endpoint `/api/*`. |
+| **SMTP** | *Simple Mail Transfer Protocol*, protokol pengiriman email keluar melalui port `587` (STARTTLS). |
+| **RBAC** | *Role-Based Access Control*, pembatasan hak akses berdasarkan peran (`user`, `admin`, `master_admin`). |
+| **WIB** | Waktu Indonesia Bagian Barat (`Asia/Jakarta`, UTC+7). |
 
-### 1.4 Logo
-
-`[Gambar 1.1 Logo VONIC]`
-
-*Gambar 1.1 Logo VONIC*
-
-### 1.5 Latar Belakang
-
-Dalam pelaksanaan kegiatan piknik bersama dosen dan tenaga kependidikan (tendik) di lingkungan Departemen Teknik Elektro dan Informatika (DTEDI) Sekolah Vokasi UGM, diperlukan suatu mekanisme pengambilan keputusan kolektif yang praktis, transparan, dan terorganisir. Proses pemungutan suara secara manual sering kali menyulitkan rekapitulasi pilihan destinasi wisata, pengaturan kelompok peserta (dosen dan tendik), serta pendataan desain dan ukuran kaos peserta.
-
-Oleh karena itu, dikembangkan **VONIC (Voting Picnic)** sebagai solusi digital berbasis web. Melalui VONIC, sivitas DTEDI dapat masuk menggunakan akun Google institusi UGM (`@mail.ugm.ac.id`), melihat informasi periode polling yang sedang berlangsung, serta memberikan suara satu kali secara aman untuk pilihan kelompok peserta, paket wisata, desain kaos, dan rincian ukuran kaos. Di sisi lain, Admin dan Master Admin memiliki panel terpisah untuk mengelola akun pemilih, membuat serta menjadwalkan periode polling, memantau perolehan suara secara langsung (*real-time*), mengekspor rekapitulasi ukuran kaos ke Excel, serta mengumumkan dan mengarsipkan hasil voting secara transparan.
-
-### 1.6 Dokumen Scope
-
-Dokumen ini menjelaskan spesifikasi teknis dan fungsional dari sistem **VONIC (Voting Picnic)** berbasis web. Ruang lingkup sistem mencakup autentikasi berbasis Google OAuth untuk User serta login email institusi dan kata sandi untuk Admin/Master Admin, alur voting 4 tahap dengan aturan satu kali suara per periode, manajemen periode polling (Draft, Terjadwal, Aktif, Selesai), manajemen akun sivitas (termasuk import CSV), manajemen akun admin oleh Master Admin, notifikasi, dan arsip hasil voting.
-
-#### 1.6.1 Tim Pengembang (Developer)
-Tim pengembang bertanggung jawab mengimplementasikan spesifikasi teknis ke dalam kode program pada sisi Front-End (Laravel Blade, Tailwind CSS, JavaScript, Vite) dan Back-End (Laravel, Sanctum, Socialite, MySQL). Fokus utama mencakup validasi domain `@mail.ugm.ac.id`, jaminan satu suara per pengguna per periode (`unique(id_user, id_periode)`), perhitungan status periode otomatis berbasis zona waktu `Asia/Jakarta` (WIB), pengelolaan galeri wisata/kaos, rekapitulasi & ekspor Excel, serta pencatatan log aktivitas admin.
-
-#### 1.6.2 Tim UI/UX Designer
-UI/UX Designer merancang alur interaksi dan desain *wireframe* hingga *high-fidelity* untuk seluruh halaman User (Login, Beranda, Voting 4 Tahap, Riwayat, Profil, Notifikasi) dan halaman Admin/Master Admin (Login, Dashboard, Tambah/Edit Polling, Polling Aktif, Polling Arsip, Akun Pengguna, Kelola Admin, Profil & Log Aktivitas, Notifikasi) agar navigasi mudah dipahami dan konsisten.
-
-#### 1.6.3 Manajer Proyek (Project Manager)
-Project Manager memastikan pengembangan berjalan sesuai jadwal, prioritas fitur, dan ruang lingkup dokumen ini, serta mengoordinasikan pembagian tugas antara UI/UX Designer, Front-End Developer, Back-End Developer, dan QA Tester.
-
-#### 1.6.4 Pemangku Kepentingan (Stakeholder)
-Stakeholder dari pihak DTEDI SV UGM menggunakan dokumen ini untuk memastikan bahwa sistem VONIC memenuhi kebutuhan pelaksanaan pemilihan destinasi wisata dan kaos piknik departemen, khususnya terkait keabsahan pemilih, keterpisahan/penggabungan suara dosen dan tendik, serta keakuratan rekapitulasi.
-
-#### 1.6.5 Penguji (Quality Assurance / QA Testers)
-Tim QA menyusun skenario dan kasus uji berdasarkan spesifikasi fungsional pada dokumen ini, mencakup pengujian autentikasi User & Admin, otorisasi Master Admin, validasi voting satu kali per periode, penutupan status periode sesuai jadwal WIB, pengelolaan akun pengguna, serta ekspor/impor data.
-
-### 1.7 System Overview
-
-Sistem VONIC dirancang sebagai aplikasi web terintegrasi dengan arsitektur *monolith* Laravel yang memisahkan rute antarmuka web (`routes/web.php`) dan rute REST API (`routes/api.php`) yang diamankan menggunakan Laravel Sanctum.
-
-#### 1.7.1 Front-End Development
-Antarmuka web VONIC dibangun menggunakan **Laravel Blade** sebagai *templating engine* yang dipadukan dengan:
-- **HTML5 & Tailwind CSS (`^4.0.0`)**: Menyusun struktur halaman dan tata letak responsif untuk perangkat desktop maupun seluler.
-- **JavaScript (ES Modules), `@hotwired/turbo` (`^8.0.23`), & Axios (`^1.11.0`)**: Mengelola interaktivitas formulir dinamis, alur voting 4 tahap, pemanggilan REST API dengan token Sanctum, dan navigasi cepat.
-- **Flatpickr (`^4.6.13`)**: Komponen pemilih tanggal dan waktu pada konfigurasi jadwal polling admin.
-- **Vite (`^8.4.0`) & Blade Icons (`blade-solar-icons`, `blade-fontawesome`)**: Pengemasan aset front-end dan ikon antarmuka.
-
-#### 1.7.2 Back-End Development
-Sisi server dikembangkan menggunakan **PHP (`^8.2`)** dan **Laravel Framework (`^13.17`)** dengan dukungan:
-- **Autentikasi & Otorisasi**:
-  - **User**: Login melalui Google OAuth (`Laravel Socialite ^5.33`), wajib menggunakan email `@mail.ugm.ac.id`, terdaftar pada tabel `users` dengan `role = 'user'`, serta berstatus `aktif`. Setelah berhasil, sistem menerbitkan token **Laravel Sanctum (`^4.0`)**.
-  - **Admin & Master Admin**: Login melalui halaman khusus `/admin/login` menggunakan email institusi (`@mail.ugm.ac.id`) dan kata sandi, dilindungi oleh `AdminMiddleware` dan `MasterAdminMiddleware`.
-- **Manajemen Periode Polling & Status Otomatis**:
-  - Periode polling memiliki status basis data `draft`, `aktif`, dan `selesai`, serta status tampilan dinamis (`Draft`, `Terjadwal`, `Aktif`, `Selesai`) yang dievaluasi langsung berdasarkan waktu WIB (`Asia/Jakarta`) tanpa bergantung pada *cron job*.
-  - Admin dapat mengatur `mode_kelompok` (`digabung` atau `dipisah` antara Dosen dan Tendik), daftar paket wisata beserta galeri foto, daftar desain kaos beserta galeri foto, size chart, dan ukuran kaos.
-- **Pemungutan Suara & Rekapitulasi**:
-  - Sistem menjamin setiap pengguna hanya dapat memilih satu kali pada satu periode polling (`unique(id_user, id_periode)`).
-  - Rincian ukuran kaos dan jumlah per ukuran disimpan pada tabel `detail_ukuran_vote`.
-  - Mendukung ekspor rekapitulasi kaos ke Excel dan impor akun pengguna via CSV menggunakan **`maatwebsite/excel` (`3.1.70`)**.
-
-#### 1.7.3 Integrasi API
-VONIC menyediakan endpoint REST API pada `routes/api.php`:
-- **Endpoint Publik**: `GET /api/polling`, `GET /api/polling/{id}`, `GET /api/polling/{id}/pilihan`, `GET /api/polling/{id}/hasil`.
-- **Endpoint Terautentikasi (`auth:sanctum`)**: `POST /api/logout`, `POST /api/polling/{id}/vote`, `GET /api/riwayat-voting`, `GET /api/profile`, `POST /api/profile`, serta manajemen notifikasi (`GET /api/notifikasi`, `POST /api/notifikasi/read-all`, `POST /api/notifikasi/bulk-delete`, `POST /api/notifikasi/{id}/read`, `DELETE /api/notifikasi/{id}`).
-
-#### 1.7.4 Arsitektur Sistem
-`[Gambar 1.2 Arsitektur Sistem VONIC]`
-
-*Gambar 1.2 Arsitektur Sistem VONIC*
-
-### 1.8 Environment Overview
-
-#### 1.8.1 Development Environment
-
-##### 1.8.1.1 Front-End
-- **IDE**: Visual Studio Code
-- **Templating & Styling**: Laravel Blade, Tailwind CSS `^4.0.0`, `@tailwindcss/vite`
-- **Bundler & Library JS**: Vite `^8.4.0`, `@hotwired/turbo` `^8.0.23`, Axios `^1.11.0`, Flatpickr `^4.6.13`
-- **Desain UI/UX**: Figma
-
-##### 1.8.1.2 Back-End & Pengujian
-- **Bahasa & Framework**: PHP `^8.2`, Laravel Framework `^13.17`
-- **Basis Data**: MySQL / MariaDB (skema `vonicpad`) melalui Laragon
-- **Autentikasi & Utilitas**: Laravel Sanctum `^4.0`, Laravel Socialite `^5.33`, Google API Client `^2.20`, Maatwebsite Excel `3.1.70`
-- **Pengujian**: PHPUnit `^12.5.12` (`php artisan test`)
-- **Version Control**: Git & GitHub
+### 1.6 Ikhtisar Dokumen (*Document Overview*)
+Bagian 1 menetapkan konteks dan aturan bahasa spesifikasi. Bagian 2 memaparkan tujuan bisnis, kebutuhan pemangku kepentingan, gambaran produk, profil pengguna, batasan, dan lingkungan operasional. Bagian 3 menjabarkan kebutuhan fungsional terstruktur (`FR-001`–`FR-009`). Bagian 4 menetapkan kebutuhan non-fungsional terukur (`NFR-001`–`NFR-007`). Bagian 5 merinci antarmuka pengguna, perangkat keras, perangkat lunak, dan komunikasi. Bagian 6 mencakup aspek regulasi, deployment, lokalisasi, dan skema data. Bagian 7 menetapkan metode verifikasi dan kriteria penerimaan. Bagian 8 menyediakan glosarium, skenario use case, matriks keterlacakan, dan diagram pendukung. Bagian 9 menyajikan indeks istilah.
 
 ---
 
-## 2. Analisis Fitur
+## 2. Deskripsi Umum
 
-### 2.1 Analisis User
+### 2.1 Perspektif Sistem atau Produk (*System or Product Perspective*)
+VONIC Web adalah sistem perangkat lunak mandiri (*standalone*) yang menggantikan proses pemilihan manual menjadi sistem pemilihan daring terpusat di DTEDI SV UGM. Sistem ini mengintegrasikan antarmuka web Sivitas (yang berkomunikasi dengan REST API `/api/*` via token Sanctum) dan Panel Admin (berbasis sesi web Laravel) di atas satu basis data **Neon PostgreSQL**.
 
-Sistem VONIC memiliki tiga tingkat peran (*role*) pengguna:
+#### Tujuan Bisnis & Kebutuhan Pemangku Kepentingan (*Business Goals & Stakeholder Requirements*)
+| ID Tujuan Bisnis | Deskripsi Tujuan Bisnis | ID Kebutuhan Pemangku Kepentingan | Deskripsi Kebutuhan Pemangku Kepentingan |
+| :--- | :--- | :--- | :--- |
+| **BG-01** | Menjamin hanya sivitas DTEDI UGM berstatus aktif yang dapat berpartisipasi dalam pemilihan. | **STR-01** | Sistem harus membatasi akses login pada domain `@mail.ugm.ac.id` yang terdaftar dan berstatus `aktif`, serta menolak akun `nonaktif` atau `blokir`. |
+| **BG-02** | Menegakkan integritas satu pemilih satu suara (*one person, one vote*). | **STR-02** | Sistem harus memastikan setiap sivitas hanya dapat memberikan satu suara per periode polling aktif. |
+| **BG-03** | Menyediakan pengelolaan polling, kandidat wisata, kaos, dan rekap hasil secara terpusat. | **STR-03** | Admin harus dapat membuat, menjadwalkan, memantau, mengumumkan pemenang, mengekspor rekap kaos, dan mengarsipkan polling. |
+| **BG-04** | Memastikan keamanan tata kelola akun admin dan akuntabilitas perubahan data. | **STR-04** | Master Admin harus memiliki kontrol eksklusif atas akun Admin, penegakan kata sandi kuat, wajib ubah sandi awal, dan pencatatan log aktivitas. |
+| **BG-05** | Menjaga partisipasi pemilih dan kesadaran keamanan login secara tepat waktu. | **STR-05** | Sistem harus mengirim pengingat H-1 ke pemilih aktif, menutup polling tepat waktu, serta mengirim notifikasi login (email & lonceng). |
 
-#### 2.1.1 User (Sivitas DTEDI: Dosen & Tendik)
-Pengguna akhir dengan `role = 'user'` dan kategori `dosen` atau `tendik` yang merupakan sivitas resmi DTEDI SV UGM. User dapat login menggunakan Google OAuth (`@mail.ugm.ac.id`), melihat beranda dan status polling, mengikuti voting satu kali pada periode aktif, melihat riwayat dan hasil pemilihan yang dipublikasikan, mengelola profil pribadi, serta membaca/menghapus notifikasi.
+```mermaid
+flowchart LR
+    Sivitas["Sivitas (Dosen / Tendik)"] -->|"HTTPS (Google SSO & Voting)"| Vonic["Sistem VONIC Web\n(Laravel 12 + REST API)"]
+    Admin["Admin Operasional"] -->|"HTTPS (Sesi Web)"| Vonic
+    Master["Master Admin"] -->|"HTTPS (Sesi Web + Kelola Admin)"| Vonic
+    Vonic <-->|"OAuth 2.0 (@mail.ugm.ac.id)"| Google["Google OAuth Server"]
+    Vonic <-->|"TCP/5432 SSL (PDO PgSQL)"| Neon[("Neon Serverless PostgreSQL")]
+    Vonic -->|"TCP/587 STARTTLS (SMTP)"| SMTP["Server SMTP\n(Gmail / Mailtrap)"]
+```
 
-#### 2.1.2 Admin
-Pengelola operasional dengan `role = 'admin'` yang login melalui `/admin/login`. Admin berwenang memantau dashboard, membuat/mengedit/menjadwalkan periode polling, memantau polling aktif, mengekspor rekap kaos ke Excel, mengakhiri & mengumumkan pemenang polling, mengelola arsip & publikasi hasil polling, mengelola akun pengguna (tambah, ubah, aktif/nonaktifkan, hapus, import CSV), mengelola profil admin & melihat log aktivitas, serta mengelola notifikasi admin.
+> **[RUANG KOSONG GAMBAR 2.1 — OPSIONAL JIKA MERMAID DIRENDER TERPISAH]**
+> *Gambar 2.1 — Diagram Konteks (Context Diagram) Sistem VONIC Web.*
 
-#### 2.1.3 Master Admin
-Pengguna dengan hak akses tertinggi (`role = 'master_admin'`). Selain memiliki seluruh kewenangan Admin, Master Admin memiliki akses eksklusif untuk **Kelola Akun Admin** (`/admin/kelola-admin`: menambah, mengubah, dan menghapus akun Admin) serta menghapus catatan log aktivitas admin (`/admin/profil/log/{id}`).
+### 2.2 Fungsi Sistem atau Produk (*System or Product Functions*)
+1. **Autentikasi & Otorisasi Berlapis**: Google OAuth `@mail.ugm.ac.id` untuk sivitas, autentikasi kredensial untuk admin, middleware `EnsureUserAktif`, `AdminMiddleware`, dan `MasterAdminMiddleware`.
+2. **Manajemen Akun Sivitas & Status Blokir**: CRUD data sivitas, impor CSV, filter/edit status `Aktif`, `Nonaktif`, dan `Blokir`, serta pencabutan token Sanctum otomatis.
+3. **Manajemen Admin & Kebijakan Kata Sandi**: Pengelolaan akun admin khusus Master Admin, aturan kata sandi seragam `User::passwordRules()`, kewajiban ganti kata sandi pertama (`must_change_password`), validasi `current_password` di profil, dan reset kata sandi via SMTP.
+4. **Siklus Hidup Polling**: Pembuatan periode polling (`Draft`, `Terjadwal`, `Aktif`, `Selesai`), pengelolaan paket wisata & galeri, desain & ukuran kaos, pemantauan real-time, pengumuman hasil, ekspor data kaos, dan arsip publik/privat.
+5. **Pelaksanaan Voting**: Pemilihan paket wisata dan rincian ukuran kaos oleh sivitas serta pencatatan riwayat partisipasi.
+6. **Notifikasi Ganda & Penjadwal**: Notifikasi email login (`LoginNotificationMail`), notifikasi lonceng in-app, serta command `notif:polling-reminder` untuk pengingat H-1 dan penutupan polling berdasarkan jam selesai.
 
-### 2.2 Analisis Fitur
+### 2.3 Karakteristik Pengguna (*User Characteristics*)
+| Peran (`users.role`) | Deskripsi Pengguna | Kompetensi Teknis | Hak Akses Utama |
+| :--- | :--- | :--- | :--- |
+| **Sivitas (`user`)** | Dosen & Tenaga Kependidikan DTEDI SV UGM. | Dasar (pengoperasian peramban web dan akun Google UGM). | Mengakses `/home`, `/voting`, `/riwayat`, `/profile`, `/notifikasi`, serta `/api/*` terautentikasi. |
+| **Admin (`admin`)** | Panitia/staf pengelola pemilihan DTEDI. | Menengah (pengelolaan tabel web dan unggah CSV). | Mengakses `/admin/dashboard`, polling, akun sivitas, profil sendiri, dan notifikasi admin. |
+| **Master Admin (`master_admin`)** | Penanggung jawab utama sistem di DTEDI. | Menengah–Lanjut. | Seluruh hak akses Admin ditambah `/admin/kelola-admin/*` dan penghapusan log aktivitas (`DELETE /admin/profil/log/{id}`). |
 
-#### 2.2.1 Fitur untuk User (Sivitas DTEDI)
-1. **Autentikasi Google OAuth (`@mail.ugm.ac.id`)**: User masuk melalui tombol *Login dengan Google*. Sistem memvalidasi domain `@mail.ugm.ac.id`, memastikan email terdaftar dengan `role = 'user'` dan `status = 'aktif'`, lalu menerbitkan token Sanctum.
-2. **Beranda (Home)**: Menampilkan kartu status Polling Aktif (hitung mundur batas waktu, status belum/sudah memilih, atau pengumuman hasil), daftar FAQ panduan sistem voting, serta ringkasan riwayat pemilihan.
-3. **Voting 4 Tahap**:
-   - **Tahap 1**: Memilih kelompok peserta (sesuai konfigurasi `mode_kelompok` dari polling aktif).
-   - **Tahap 2**: Memilih paket wisata (menampilkan nama destinasi, lokasi, jarak, durasi perjalanan, biaya, benefit, dan galeri foto).
-   - **Tahap 3**: Memilih desain kaos (beserta galeri foto & *size chart*) serta mengisi rincian ukuran kaos dan jumlah per ukuran.
-   - **Tahap 4**: Meninjau rangkuman pilihan dan mengirim suara. Suara bersifat final (satu kali per periode polling).
-4. **Riwayat & Hasil Voting**: Melihat daftar periode polling yang pernah diikuti beserta detail pilihan pribadi dan hasil pemenang periode yang telah selesai/dipublikasikan.
-5. **Profil User**: Melihat dan memperbarui data profil akun sivitas.
-6. **Notifikasi**: Melihat daftar notifikasi, menandai dibaca (satuan/semua), dan menghapus notifikasi (satuan/terpilih/semua).
+### 2.4 Batasan, Asumsi, dan Ketergantungan (*Constraints, Assumptions, and Dependencies*)
+**Batasan (*Constraints*):**
+- **C-01**: Alamat email seluruh pengguna harus menggunakan domain `@mail.ugm.ac.id`.
+- **C-02**: Basis data produksi menggunakan **Neon PostgreSQL**; seluruh kueri dan migrasi harus valid pada dialek PostgreSQL (menggunakan `CHECK` constraint dan `whereDate()`).
+- **C-03**: Runtime produksi pada **Vercel** bersifat *stateless* pada disk lokal, sehingga `SESSION_DRIVER`, `CACHE_STORE`, dan `QUEUE_CONNECTION` menggunakan `database`.
+- **C-04**: Pengiriman email notifikasi login dijalankan secara sinkron dengan mekanisme *fail-safe* (`try/catch`) karena tidak terdapat daemon `queue:work` aktif di Vercel.
 
-#### 2.2.2 Fitur untuk Admin
-1. **Login & Lupa Kata Sandi Admin**: Masuk di `/admin/login` menggunakan email `@mail.ugm.ac.id` dan kata sandi, serta fitur pemulihan kata sandi.
-2. **Dashboard Admin**: Menampilkan ringkasan partisipasi suara (persentase, suara masuk, belum memilih), *countdown* sisa waktu & deadline WIB, aktivitas voting terbaru, dan hasil sementara per kategori.
-3. **Tambah & Edit Polling**: Membuat polling baru atau mengedit draft/jadwal (nama periode, tanggal & jam mulai/selesai WIB, mode kelompok, paket wisata lengkap dengan hingga 3 foto galeri, desain kaos dengan galeri foto, serta daftar ukuran & *size chart*).
-4. **Polling Aktif & Penutupan Otomatis**:
-   - Memantau perolehan suara secara *real-time* (keseluruhan maupun terpisah per Dosen/Tendik sesuai `mode_kelompok`).
-   - Melihat rekapitulasi ukuran kaos dan mengekspornya ke file Excel (`.xlsx`).
-   - Penutupan waktu berjalan otomatis berdasarkan jadwal selesai WIB; Admin juga dapat mengakhiri polling lebih awal atau mengumumkan pemenang.
-5. **Polling Arsip**: Melihat seluruh daftar periode polling (`Draft`, `Terjadwal`, `Aktif`, `Selesai`), membatalkan jadwal polling `Terjadwal`, mempublikasikan polling `Draft`, mengatur visibilitas hasil (`is_public`), dan menghapus polling berstatus `Draft` atau `Selesai`.
-6. **Pengelolaan Akun Pengguna**: Menambah akun sivitas secara manual maupun via **Import CSV**, mengubah data dan status (`aktif`/`nonaktif`), memfilter berdasarkan kategori (Semua/Dosen/Tendik), unit kerja, atau status, serta menghapus akun.
-7. **Profil Admin & Log Aktivitas**: Memperbarui nama, foto profil, dan kata sandi, serta memantau riwayat aktivitas admin (`admin_activity_logs`).
-8. **Notifikasi Admin**: Menerima notifikasi suara baru masuk serta menandai/menghapus notifikasi.
+**Asumsi (*Assumptions*):**
+- **A-01**: Seluruh sivitas dan admin memiliki akun `@mail.ugm.ac.id` yang aktif dan terhubung ke internet dengan kecepatan minimal 1 Mbps.
+- **A-02**: Zona waktu acuan seluruh jadwal polling dan pencatatan waktu adalah `Asia/Jakarta` (WIB).
 
-#### 2.2.3 Fitur Khusus Master Admin
-1. **Kelola Akun Admin**: Melihat daftar Admin dan Master Admin, mencari akun admin, menambah akun Admin baru (`@mail.ugm.ac.id`, kata sandi minimal 8 karakter), mengedit data/kata sandi Admin, dan menghapus akun Admin.
-2. **Hapus Log Aktivitas**: Menghapus catatan log aktivitas admin tertentu dari sistem.
+**Ketergantungan (*Dependencies*):**
+- **D-01**: Ketersediaan layanan **Google OAuth 2.0** untuk proses login sivitas.
+- **D-02**: Ketersediaan layanan **Neon Serverless PostgreSQL** dan **Vercel Cloud**.
+- **D-03**: Ketersediaan **Server SMTP** (Gmail SMTP / Mailtrap pada port `587`) untuk email reset kata sandi dan notifikasi login.
 
----
-
-## 3. Unified Modeling Language (UML)
-
-### 3.1 Business Requirement
-
-#### 3.1.1 Aktor yang Terlibat
-1. **User (Sivitas DTEDI — Dosen & Tendik)**: Aktor pemilih yang mengakses aplikasi web VONIC untuk memberikan suara pada periode polling aktif, melihat riwayat/hasil, mengelola profil, dan membaca notifikasi.
-2. **Admin**: Aktor pengelola yang bertanggung jawab atas manajemen akun sivitas, pembuatan dan penjadwalan polling, pemantauan polling aktif, ekspor data kaos, pengumuman pemenang, serta pengarsipan hasil.
-3. **Master Admin**: Aktor super-administrator yang mengelola hak akses/akun Admin dan pemeliharaan log aktivitas selain menjalankan fungsi Admin.
-
-#### 3.1.2 Deskripsi Alur User
-
-##### 3.1.2.1 Alur User (Sivitas DTEDI)
-1. **Login dan Validasi Akses**: User membuka web VONIC, menekan tombol *Login dengan Google*, dan memilih akun `@mail.ugm.ac.id`. Sistem memvalidasi domain, keberadaan akun pada tabel `users` (`role = 'user'`), dan status `aktif`. Jika valid, sistem menerbitkan token Sanctum dan mengarahkan ke Beranda (`/home`).
-2. **Melihat Beranda dan Status Polling**: User melihat informasi polling aktif (jika ada), hitung mundur waktu, status partisipasi (sudah/belum memilih), FAQ, dan ringkasan riwayat.
-3. **Melakukan Voting (4 Tahap)**: Jika polling sedang `Aktif` dan User belum memilih, User membuka halaman `/voting`, menyelesaikan 4 tahap (kelompok peserta -> paket wisata -> desain & ukuran kaos -> konfirmasi akhir), lalu mengirimkan suara. Sistem menyimpan ke `partisipasi` dan `detail_ukuran_vote`, lalu mengirim notifikasi ke User dan Admin.
-4. **Melihat Riwayat, Profil, dan Notifikasi**: User dapat membuka `/riwayat` untuk melihat suara yang pernah dikirim dan hasil polling yang telah dipublikasikan, `/profile` untuk memperbarui profil, serta `/notifikasi` untuk mengelola notifikasi.
-
-##### 3.1.2.2 Alur Admin
-1. **Login Admin**: Admin membuka `/admin/login` dan memasukkan email `@mail.ugm.ac.id` beserta kata sandi. Sistem memvalidasi kredensial dan peran (`admin` / `master_admin`) lalu mengarahkan ke `/admin/dashboard`.
-2. **Mengelola Akun Pengguna**: Admin membuka `/admin/akun` untuk mendaftarkan sivitas DTEDI (manual atau import CSV), memperbarui unit kerja/kategori/status `aktif`/`nonaktif`, atau menghapus akun agar hanya sivitas terdaftar dan aktif yang dapat login via Google OAuth.
-3. **Membuat dan Mengelola Polling**: Admin membuka `/admin/polling/create` untuk menyusun periode polling (jadwal WIB, mode kelompok, paket wisata, desain kaos, ukuran). Polling dapat disimpan sebagai `Draft` atau langsung dijadwalkan/diaktifkan (`Terjadwal`/`Aktif`).
-4. **Memantau Polling Aktif & Mengumumkan Hasil**: Admin membuka `/admin/polling/aktif` untuk memantau partisipasi *real-time*, mengekspor rekap ukuran kaos ke Excel, serta mengakhiri/mengumumkan pemenang. Saat batas waktu WIB terlewati, status tampilan otomatis menjadi `Selesai` dan sistem API menolak pengisian suara baru.
-5. **Mengelola Arsip & Publikasi**: Pada `/admin/polling/arsip`, Admin meninjau riwayat polling, mengatur publikasi hasil ke halaman publik/user (`is_public`), dan mengelola jadwal/penghapusan.
-
-##### 3.1.2.3 Alur Master Admin
-1. **Kelola Akun Admin**: Master Admin login melalui `/admin/login`, membuka menu `/admin/kelola-admin`, lalu dapat menambah akun Admin baru, mengedit data/kata sandi Admin, atau menghapus akun Admin.
-
-#### 3.1.3 Data yang Terlibat
-- Data Identitas & Akun (`users`, `admin_activity_logs`)
-- Data Periode & Konfigurasi Polling (`periode_polling`, `periode_paket_wisata`, `periode_kaos`)
-- Data Katalog Pilihan (`paket_wisata`, `galeri_paket_wisata`, `desain_kaos`, `galeri_desain_kaos`, `ukuran_kaos`)
-- Data Partisipasi & Suara (`partisipasi`, `detail_ukuran_vote`)
-- Data Notifikasi (`notifikasi`)
-
-### 3.2 Use Case Diagram
-`[Gambar 3.1 Use Case Diagram VONIC]`
-
-*Gambar 3.1 Use Case Diagram VONIC*
-
-### 3.3 Activity Diagram
-- `[Gambar 3.2 Activity Diagram Login & Voting User]`
-- `[Gambar 3.3 Activity Diagram Riwayat, Profil & Notifikasi User]`
-- `[Gambar 3.4 Activity Diagram Login & Dashboard Admin]`
-- `[Gambar 3.5 Activity Diagram Manajemen Polling (Tambah, Aktif, Arsip) Admin]`
-- `[Gambar 3.6 Activity Diagram Manajemen Akun Pengguna & Kelola Admin]`
+### 2.5 Lingkungan Operasional (*Operational Environment*)
+- **Bahasa & Framework**: PHP 8.4 (`gd`, `intl`, `pdo_pgsql`, `zip`), Laravel 12.
+- **Container & Web Server**: `dunglas/frankenphp:1-php8.4-bookworm` dengan Caddyfile di Vercel.
+- **Frontend**: Laravel Blade, Tailwind CSS, Alpine.js, Vite (`node:22-alpine` saat build).
+- **Basis Data**: PostgreSQL (Neon, `DB_PORT=5432`, `DB_SSLMODE=require`).
+- **Klien Didukung**: Peramban modern versi terbaru (Chrome, Edge, Firefox, Safari) pada Windows, macOS, Linux, Android, dan iOS.
 
 ---
 
-## 4. Functional Requirements
+## 3. Kebutuhan Fungsional
 
-### 4.1 Modul User (Sivitas DTEDI)
+### 3.1 Autentikasi Sivitas (Google SSO & API Login) (`FR-001`)
+- **Deskripsi**: Sistem harus mengautentikasi sivitas melalui Google OAuth Web (`/auth/google/callback`) maupun API (`POST /api/login`), memvalidasi domain dan status keaktifan, serta menerbitkan token Sanctum.
+- **Inputs**: Kode otorisasi OAuth Google atau payload JSON `{email, password}` pada API login.
+- **Processing**:
+  1. Sistem harus memverifikasi bahwa email berakhiran `@mail.ugm.ac.id`.
+  2. Sistem harus mencari data pengguna di tabel `users` dengan `role = 'user'`.
+  3. Sistem harus mengevaluasi `User::isAktif()`. Jika `status = 'blokir'` atau `'nonaktif'`, sistem harus menolak permintaan dengan status HTTP `403` (API) atau redirect ke `user.login` dengan pesan error spesifik (Web).
+  4. Jika `aktif`, sistem harus membuat token Sanctum (`vonic-user` atau `vonic-api`), mengirim notifikasi lonceng `Sivitas Login` kepada seluruh admin melalui `Notifikasi::kirimKeSemuaAdmin()`, dan memanggil `LoginNotificationMail::sendSafely()`.
+- **Outputs**: Token Sanctum dan pengalihan ke `/home` (Web) atau respons JSON `200 OK` (API), notifikasi lonceng admin, serta email notifikasi login ke sivitas.
+- **Associated Use Cases**: `UC-01`.
+- **Constraints**: Pengguna dengan email `@mail.ugm.ac.id` yang belum terdaftar pada tabel `users` harus ditolak.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-01`, `BG-05` → `STR-01`, `STR-05` → `FR-001` → `GoogleAuthController.php`, `Api\AuthController.php`, `LoginNotificationMail.php` → `TC-01`.
 
-| No | Menu / Fitur | User Story | Type | Test Case | Pre-Condition | Step Test Criteria | Expected Result |
-| :---: | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Login User (Google OAuth)** | Sebagai sivitas DTEDI, saya ingin login menggunakan akun Google `@mail.ugm.ac.id` agar dapat mengakses sistem voting secara aman. | Positive | Login berhasil dengan akun DTEDI terdaftar | User berada di halaman login utama (`/`) | 1. Klik tombol *Login dengan Google*.<br>2. Pilih akun `@mail.ugm.ac.id` yang terdaftar (`role = 'user'`, `status = 'aktif'`). | Sistem menerbitkan token Sanctum dan mengarahkan User ke `/home`. |
-| | | | Negative | Login ditolak (bukan domain UGM / belum terdaftar / nonaktif) | User berada di halaman login utama (`/`) | 1. Klik *Login dengan Google*.<br>2. Pilih akun non-`@mail.ugm.ac.id` atau akun belum terdaftar/berstatus `nonaktif`. | Sistem menolak akses, menampilkan pesan error sesuai kondisi, dan tetap di halaman login. |
-| 2 | **Beranda (Home)** | Sebagai sivitas DTEDI, saya ingin melihat status polling aktif, FAQ, dan ringkasan riwayat pada Beranda. | Positive | Menampilkan kartu polling aktif & FAQ | User sudah login dan berada di `/home` | 1. Buka halaman `/home`. | Sistem menampilkan status polling aktif (*countdown*, status memilih), FAQ, dan ringkasan riwayat. |
-| 3 | **Melakukan Voting** | Sebagai sivitas DTEDI, saya ingin memilih kelompok peserta, paket wisata, desain kaos, dan ukuran kaos pada periode aktif. | Positive | Pengiriman suara berhasil (1 kali per periode) | User login, terdapat polling berstatus `Aktif`, dan User belum memilih | 1. Buka `/voting`.<br>2. Pilih kelompok peserta, paket wisata, desain kaos, dan rincian ukuran kaos.<br>3. Konfirmasi pada tahap rangkuman dan klik *Kirim Suara*. | Sistem menyimpan data ke `partisipasi` & `detail_ukuran_vote`, mengirim notifikasi ke User & Admin, dan menampilkan status berhasil. |
-| | | | Negative | Gagal mengirim suara ulang / periode sudah berakhir | User sudah pernah memilih pada periode tersebut atau waktu polling berakhir | 1. Coba kirim suara melalui `/api/polling/{id}/vote`. | Sistem menolak permintaan (`409` jika sudah memilih, `422` jika tidak aktif/berakhir) dan suara tidak berubah. |
-| 4 | **Riwayat Voting** | Sebagai sivitas DTEDI, saya ingin melihat riwayat voting dan hasil polling yang telah dipublikasikan. | Positive | Menampilkan daftar riwayat & hasil | User sudah login | 1. Buka menu `/riwayat`. | Sistem menampilkan daftar partisipasi User dan hasil polling selesai yang dipublikasikan. |
-| 5 | **Profil User** | Sebagai sivitas DTEDI, saya ingin melihat dan memperbarui data profil saya. | Positive | Pembaruan profil berhasil | User berada di `/profile` | 1. Ubah data profil yang tersedia.<br>2. Simpan perubahan. | Data profil berhasil diperbarui di basis data. |
-| 6 | **Notifikasi User** | Sebagai sivitas DTEDI, saya ingin membaca dan mengelola notifikasi voting. | Positive | Tandai dibaca & hapus notifikasi | User berada di `/notifikasi` | 1. Klik tandai dibaca (satuan/semua) atau hapus notifikasi. | Status `is_read` diperbarui atau data notifikasi terhapus. |
+### 3.2 Penegakan Status Akun & Pencabutan Token (`FR-002`)
+- **Deskripsi**: Sistem harus memblokir akses endpoint API terproteksi bagi sivitas yang berstatus `nonaktif` atau `blokir` dan mencabut token Sanctum miliknya.
+- **Inputs**: Permintaan HTTP ke rute dalam grup middleware `['auth:sanctum', EnsureUserAktif::class]` dengan header `Authorization: Bearer <token>`, atau aksi admin mengubah status akun menjadi `nonaktif`/`blokir`.
+- **Processing**:
+  1. Middleware `EnsureUserAktif::handle()` harus memeriksa `! $user->isAktif()`.
+  2. Apabila bernilai benar, sistem harus mengeksekusi `$user->tokens()->delete()` dan menghentikan eksekusi rute.
+  3. Saat admin memperbarui status akun sivitas menjadi `nonaktif` atau `blokir` di `AkunController::update()`, sistem harus langsung mengeksekusi `$user->tokens()->delete()`.
+- **Outputs**: Respons JSON HTTP `403 Forbidden` dengan payload `{"success": false, "message": "Akun Anda tidak aktif atau diblokir.", "data": null}` dan seluruh token pengguna terhapus dari tabel `personal_access_tokens`.
+- **Associated Use Cases**: `UC-02`.
+- **Constraints**: File middleware harus bernama `EnsureUserAktif.php` sesuai standar PSR-4.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-01` → `STR-01` → `FR-002` → `EnsureUserAktif.php`, `routes/api.php`, `AkunController.php` → `TC-02`.
 
-### 4.2 Modul Admin & Master Admin
+### 3.3 Autentikasi Admin, Status Aktif, & Wajib Ganti Kata Sandi (`FR-003`)
+- **Deskripsi**: Sistem harus mengautentikasi Admin dan Master Admin melalui `/admin/login`, menolak akun nonaktif/blokir, mengirim notifikasi login, dan mewajibkan penggantian kata sandi bagi admin dengan flag `must_change_password = true`.
+- **Inputs**: Email (`@mail.ugm.ac.id`), kata sandi, dan opsi `remember` pada `POST /login`.
+- **Processing**:
+  1. Sistem harus memvalidasi email dan mencocokkan hash kata sandi (`Hash::check()`).
+  2. Sistem harus menolak login apabila `! $user->isAktif()` dengan HTTP `403` (JSON/AJAX) atau pesan error pada form login.
+  3. Setelah `Auth::login()`, sistem harus mengirim notifikasi lonceng `Login Admin Berhasil` ke admin bersangkutan, `Admin Login` ke admin lain, serta email via `LoginNotificationMail::sendSafely()`.
+  4. Pada setiap akses rute `/admin/*`, `AdminMiddleware` harus memeriksa `! $user->isAktif()` (jika tidak aktif: logout, invalidate session, redirect ke `admin.login`).
+  5. `AdminMiddleware` harus memeriksa `$user->must_change_password`: jika `true` dan rute bukan `admin.profil`, `admin.profil.update`, `admin.notifikasi.data`, atau `logout`, sistem harus mengalihkan ke `admin.profil` dengan pesan `warning`.
+- **Outputs**: Sesi login admin, pengalihan ke `/admin/dashboard` atau `/admin/profil`, notifikasi lonceng, dan email notifikasi login.
+- **Associated Use Cases**: `UC-03`.
+- **Constraints**: Admin wajib tetap diizinkan mengakses rute `admin.profil`, `admin.profil.update`, `admin.notifikasi.data`, dan `logout` saat `must_change_password = true`.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-04`, `BG-05` → `STR-04`, `STR-05` → `FR-003` → `AuthController.php`, `AdminMiddleware.php` → `TC-03`.
 
-| No | Menu / Fitur | User Story | Type | Test Case | Pre-Condition | Step Test Criteria | Expected Result |
-| :---: | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| 7 | **Login Admin** | Sebagai Admin/Master Admin, saya ingin login melalui URL khusus agar dapat mengakses panel manajemen. | Positive | Login Admin berhasil | Admin berada di `/admin/login` | 1. Masukkan email `@mail.ugm.ac.id` dan kata sandi yang valid.<br>2. Klik *Masuk*. | Sistem memvalidasi kredensial dan mengarahkan ke `/admin/dashboard`. |
-| | | | Negative | Login Admin gagal | Admin berada di `/admin/login` | 1. Masukkan email/kata sandi salah atau bukan role admin. | Sistem menampilkan pesan kesalahan dan tetap di halaman login. |
-| 8 | **Dashboard Admin** | Sebagai Admin, saya ingin melihat ringkasan partisipasi, sisa waktu, dan hasil sementara. | Positive | Menampilkan ringkasan dashboard | Admin sudah login | 1. Akses `/admin/dashboard`. | Sistem menampilkan panel partisipasi, *countdown* WIB, aktivitas terbaru, dan hasil sementara. |
-| 9 | **Tambah / Edit Polling** | Sebagai Admin, saya ingin membuat atau mengubah periode polling beserta opsi wisata, desain kaos, dan ukuran. | Positive | Simpan/publikasikan polling berhasil | Admin berada di `/admin/polling/create` | 1. Isi nama periode, jadwal WIB, mode kelompok, paket wisata (foto, detail, benefit), desain kaos, dan ukuran.<br>2. Simpan sebagai Draft atau Aktif/Terjadwal. | Data tersimpan di `periode_polling`, `paket_wisata`, `desain_kaos`, tabel pivot, dan galeri. |
-| | | | Negative | Validasi input gagal | Admin berada di `/admin/polling/create` | 1. Kirim formulir dengan data wajib kosong atau format tanggal/file tidak valid. | Sistem menolak penyimpanan dan menampilkan pesan validasi. |
-| 10 | **Polling Aktif & Export Kaos** | Sebagai Admin, saya ingin memantau suara masuk, mengekspor rekap ukuran kaos, dan mengumumkan pemenang. | Positive | Rekap & export Excel berhasil | Terdapat polling aktif di `/admin/polling/aktif` | 1. Buka `/admin/polling/aktif`.<br>2. Klik *Export Kaos* atau *Umumkan Pemenang*. | Sistem mengunduh file Excel rekap ukuran kaos atau mempublikasikan pengumuman pemenang. |
-| 11 | **Polling Arsip** | Sebagai Admin, saya ingin mengelola riwayat polling, membatalkan jadwal, dan mengatur publikasi hasil. | Positive | Kelola arsip & ubah visibilitas hasil | Admin berada di `/admin/polling/arsip` | 1. Pilih aksi publikasi/ubah akses hasil (`is_public`), batalkan jadwal (`Terjadwal`), atau hapus (`Draft`/`Selesai`). | Status polling atau `is_public` diperbarui sesuai aturan siklus hidup polling. |
-| 12 | **Pengelolaan Akun Pengguna** | Sebagai Admin, saya ingin mengelola data sivitas (tambah manual, import CSV, ubah, aktif/nonaktif, hapus). | Positive | Tambah / import CSV / ubah akun berhasil | Admin berada di `/admin/akun` | 1. Tambah pengguna atau unggah CSV pada modal import.<br>2. Ubah status aktif/nonaktif atau hapus akun. | Data `users` (`role = 'user'`) tersimpan atau diperbarui sesuai aksi. |
-| 13 | **Kelola Akun Admin (Master Admin)** | Sebagai Master Admin, saya ingin menambah, mengubah, dan menghapus akun Admin. | Positive | CRUD akun Admin berhasil | Login sebagai `master_admin`, berada di `/admin/kelola-admin` | 1. Tambah admin baru (`@mail.ugm.ac.id`, password min 8 karakter), edit, atau hapus admin. | Akun dengan `role = 'admin'` tersimpan/diperbarui/terhapus. |
-| | | | Negative | Akses ditolak untuk Admin biasa | Login sebagai `admin` biasa | 1. Akses `/admin/kelola-admin`. | `MasterAdminMiddleware` menolak akses. |
-| 14 | **Profil Admin & Log Aktivitas** | Sebagai Admin, saya ingin memperbarui profil/kata sandi dan melihat riwayat aktivitas admin. | Positive | Pembaruan profil & log aktivitas tampil | Admin berada di `/admin/profil` | 1. Ubah nama, foto, atau kata sandi dan simpan.<br>2. Tinjau daftar log aktivitas. | Profil diperbarui dan daftar `admin_activity_logs` ditampilkan (Master Admin dapat menghapus log). |
+### 3.4 Kebijakan Kata Sandi Seragam & Reset Kata Sandi via SMTP (`FR-004`)
+- **Deskripsi**: Sistem harus menerapkan satu aturan validasi kata sandi seragam pada seluruh modul admin dan menyediakan alur lupa/reset kata sandi melalui SMTP.
+- **Inputs**: Input `password` dan `password_confirmation` (serta `current_password` pada profil), atau permintaan reset pada `/forgot-password` dan `/reset-password`.
+- **Processing**:
+  1. Seluruh validasi kata sandi pada tambah admin, edit admin, ubah profil, dan reset password harus menggunakan `User::passwordRules()` (`min:8`, huruf besar, huruf kecil, angka, karakter spesial, `confirmed`) dan pesan `User::PASSWORD_MESSAGE`.
+  2. Pada `ProfilController::updateProfile()`, jika `password` diisi, sistem harus memvalidasi `current_password` dengan aturan `['required', 'current_password']` sebelum menyimpan hash baru dan mengatur `must_change_password = false`.
+  3. Pada `AuthController::sendResetLink()`, sistem harus mengirim tautan token reset via `Password::broker()->sendResetLink()` menggunakan SMTP port `587`.
+  4. Pada `AuthController::resetPassword()`, setelah validasi sukses, sistem harus memperbarui kata sandi dan mengatur `must_change_password = false`.
+- **Outputs**: Pembaruan kata sandi tersimpan, `must_change_password` diset `false`, atau pesan kesalahan validasi yang konsisten.
+- **Associated Use Cases**: `UC-04`.
+- **Constraints**: Input form `current_password` pada `profil.blade.php` harus memiliki atribut `name="current_password"`. Fitur reset password hanya berlaku untuk `admin` dan `master_admin`.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-04` → `STR-04` → `FR-004` → `User.php`, `AuthController.php`, `KelolaAdminController.php`, `ProfilController.php`, `profil.blade.php`, `rules.blade.php` → `TC-04`.
 
----
+### 3.5 Pengelolaan Akun Sivitas & Status Blokir (`FR-005`)
+- **Deskripsi**: Admin harus dapat mengelola akun sivitas termasuk menyaring dan menetapkan status `Aktif`, `Nonaktif`, atau `Blokir`.
+- **Inputs**: Filter query (`role`, `unit`, `status`, `search`), payload form tambah/ubah akun, atau berkas CSV pada `POST /admin/akun/import-csv`.
+- **Processing**:
+  1. `AkunController::index()` harus memfilter kolom `status` untuk nilai `'aktif'`, `'nonaktif'`, dan `'blokir'`.
+  2. `AkunController::update()` harus memvalidasi `status` dalam daftar `Aktif,Nonaktif,Blokir,aktif,nonaktif,blokir` dan menyimpan nilai huruf kecil ke `users.status`.
+  3. Pembaruan nomor telepon harus menggunakan `Cache::lock('vonic_user_phone_sync_lock', 5)`.
+  4. View `admin/akun/index.blade.php` harus menampilkan opsi `Blokir` pada dropdown filter, pill status merah untuk `Blokir` dan `Nonaktif` (hijau untuk `Aktif`), serta opsi `Blokir (Ditangguhkan)` pada modal edit.
+- **Outputs**: Tabel sivitas terpaginasi, data `users` terbarui, token dicabut bila nonaktif/blokir, dan entri baru di `admin_activity_logs`.
+- **Associated Use Cases**: `UC-05`.
+- **Constraints**: Nomor telepon hanya menerima `^[0-9]{8,13}$` dan unik per akun.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-01`, `BG-04` → `STR-01`, `STR-04` → `FR-005` → `AkunController.php`, `admin/akun/index.blade.php`, migrasi `blokir` → `TC-05`.
 
-## 5. Rancangan Database
+### 3.6 Pengelolaan Akun Admin Khusus Master Admin (`FR-006`)
+- **Deskripsi**: Sistem harus membatasi akses menu Kelola Admin dan penghapusan log aktivitas hanya untuk Master Admin, serta menandai admin baru agar wajib mengganti kata sandi.
+- **Inputs**: Permintaan ke `/admin/kelola-admin/*` atau `DELETE /admin/profil/log/{id}`, serta data tambah/ubah/hapus akun admin.
+- **Processing**:
+  1. `MasterAdminMiddleware` harus memeriksa `! $user || ! $user->isMasterAdmin()`. Jika gagal, sistem harus mengarahkan ke `admin.dashboard` dengan session flash `warning` (`"Menu Kelola Admin hanya dapat diakses oleh Master Admin."`).
+  2. Pada `KelolaAdminController::store()`, sistem harus membuat akun dengan `role = 'admin'` dan `must_change_password = true`.
+  3. Pada `KelolaAdminController::update()`, jika `password` diisi, sistem harus menetapkan `must_change_password = ($admin->id_user !== Auth::id())`.
+- **Outputs**: Pengelolaan akun admin berhasil atau pengalihan ke dashboard dengan notifikasi peringatan bagi admin non-master.
+- **Associated Use Cases**: `UC-06`.
+- **Constraints**: Master Admin tidak dapat menghapus dirinya sendiri pada pengelolaan admin.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-04` → `STR-04` → `FR-006` → `MasterAdminMiddleware.php`, `KelolaAdminController.php`, `ProfilController::destroyLog()` → `TC-06`.
 
-### 5.1 Entity Relationship Diagram (ERD)
+### 3.7 Pengelolaan Periode Polling, Paket Wisata, Kaos, & Arsip (`FR-007`)
+- **Deskripsi**: Admin harus dapat membuat, menjadwalkan, mempublikasikan, memantau, mengumumkan pemenang, mengekspor rekap kaos, dan mengarsipkan periode polling.
+- **Inputs**: Nama periode, tanggal mulai/selesai, jam mulai/selesai (`start_time`, `end_time`), paket wisata + galeri, desain kaos + ukuran, serta aksi publikasi/pengumuman/arsip.
+- **Processing**:
+  1. `PeriodePolling` harus menghitung status tampilan (`Draft`, `Terjadwal`, `Aktif`, `Selesai`) berdasarkan zona waktu `Asia/Jakarta` (`isStarted()` dan `hasEnded()`).
+  2. Saat publikasi, sistem harus mengirim notifikasi lonceng `Polling Baru Tersedia` atau `Jadwal Polling Baru` ke sivitas.
+  3. Saat pengumuman pemenang (`PollingAktifController::announce`), sistem harus memperbarui `status = 'selesai'`, menyimpan pemenang di `config`, dan mengirim notifikasi `Hasil Polling Tersedia`.
+  4. Admin dapat mengubah visibilitas arsip (`is_public`), membatalkan jadwal, mengekspor rekap kaos (`export-kaos`), dan menghapus polling arsip.
+- **Outputs**: Data periode polling dan relasinya tersimpan, rekapitulasi suara/kaos tersedia, dan notifikasi terkirim.
+- **Associated Use Cases**: `UC-07`.
+- **Constraints**: Polling hanya dianggap berakhir apabila `now('Asia/Jakarta')->gte($this->getEndAt())`.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-03` → `STR-03` → `FR-007` → `PollingController.php`, `PollingAktifController.php`, `PollingArsipController.php`, `PeriodePolling.php` → `TC-07`.
 
-`[Gambar 5.1 Entity Relationship Diagram (ERD) VONIC]`
+### 3.8 Pelaksanaan Voting & Riwayat Partisipasi Sivitas (`FR-008`)
+- **Deskripsi**: Sivitas harus dapat memilih satu paket wisata dan desain/ukuran kaos pada polling aktif serta meninjau riwayat partisipasi dan hasil polling publik.
+- **Inputs**: Permintaan `GET /api/polling`, `GET /api/polling/{id}/pilihan`, `GET /api/riwayat-voting`, dan `POST /api/polling/{id}/vote`.
+- **Processing**:
+  1. Sistem harus memeriksa keaktifan polling dan memastikan sivitas belum memiliki entri pada tabel `partisipasi` untuk `id_periode` terkait.
+  2. Sistem harus menyimpan data ke `partisipasi` dan `detail_ukuran_vote` dalam transaksi basis data.
+  3. Sistem harus mengirim notifikasi lonceng `Suara Anda Berhasil Disimpan` kepada pemilih dan `Suara Baru Diterima` kepada seluruh admin.
+- **Outputs**: Respons JSON `201 Created`, data suara tersimpan, dan pembaruan daftar riwayat voting.
+- **Associated Use Cases**: `UC-08`.
+- **Constraints**: Setiap `id_user` hanya dapat memiliki maksimal satu baris pada `partisipasi` per `id_periode`.
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-02` → `STR-02` → `FR-008` → `Api\PollingController.php`, `voting.blade.php`, `Partisipasi.php`, `DetailUkuranVote.php` → `TC-08`.
 
-*Gambar 5.1 Entity Relationship Diagram (ERD) VONIC*
-
-Perancangan basis data VONIC (`vonicpad`) memodelkan entitas pengguna (`users`), periode polling (`periode_polling`), katalog paket wisata beserta galerinya (`paket_wisata`, `galeri_paket_wisata`), katalog desain kaos beserta galerinya (`desain_kaos`, `galeri_desain_kaos`), master ukuran kaos (`ukuran_kaos`), tabel penghubung periode (`periode_paket_wisata`, `periode_kaos`), pencatatan suara (`partisipasi`, `detail_ukuran_vote`), serta notifikasi dan log aktivitas (`notifikasi`, `admin_activity_logs`).
-
-### 5.2 Penjelasan Entitas Utama & Tabel Pendukung
-
-#### 5.2.1 `users`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_user` | `bigint unsigned` | Primary Key |
-| `nama` | `varchar(150)` | Nama lengkap pengguna |
-| `nip` | `varchar(50)` (nullable, unique) | Nomor Induk Pegawai |
-| `email` | `varchar(150)` (unique) | Email institusi (`@mail.ugm.ac.id`) |
-| `password` | `varchar` (nullable) | Kata sandi terenkripsi (untuk Admin/Master Admin) |
-| `pekerjaan` | `varchar(100)` (nullable) | Pekerjaan/jabatan pengguna |
-| `unit_kerja` | `varchar(100)` (nullable) | Unit kerja / prodi di DTEDI |
-| `no_telp` | `varchar(20)` (nullable) | Nomor telepon pengguna |
-| `foto` | `varchar(255)` (nullable) | Path foto profil |
-| `kategori` | `enum('dosen','tendik')` (nullable) | Kategori sivitas pemilih |
-| `role` | `enum('master_admin','admin','user')` | Peran hak akses pengguna |
-| `status` | `enum('aktif','nonaktif')` | Status keaktifan akun (default `aktif`) |
-| `created_at` | `timestamp` | Waktu pembuatan akun |
-
-#### 5.2.2 `periode_polling`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_periode` | `bigint unsigned` | Primary Key |
-| `nama_periode` | `varchar(100)` | Nama/judul periode polling |
-| `tanggal_mulai` | `date` | Tanggal mulai polling |
-| `tanggal_selesai` | `date` | Tanggal berakhir polling |
-| `status` | `enum('draft','aktif','selesai')` | Status dasar periode polling |
-| `is_public` | `boolean` | Status visibilitas hasil untuk publik/user |
-| `mode_kelompok` | `varchar(255)` | Mode kelompok peserta (misal `digabung`, `dipisah`, atau label kustom) |
-| `config` | `longText` / JSON (nullable) | Konfigurasi jam mulai/selesai, opsi kelompok, size chart, & hasil pengumuman |
-| `created_by` | `bigint unsigned` | Foreign Key ke `users.id_user` |
-
-#### 5.2.3 `paket_wisata`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_paket` | `bigint unsigned` | Primary Key |
-| `nama_destinasi` | `varchar(150)` | Nama destinasi wisata |
-| `lokasi` | `varchar(150)` | Lokasi destinasi |
-| `jarak` | `varchar(50)` (nullable) | Jarak perjalanan |
-| `durasi_perjalanan` | `varchar(50)` (nullable) | Estimasi durasi perjalanan |
-| `benefit` | `text` (nullable) | Daftar fasilitas / benefit paket wisata |
-| `harga` | `integer` (nullable) | Estimasi biaya per paket |
-| `foto` | `varchar(255)` (nullable) | Path foto utama destinasi |
-| `hidden_from_library` | `boolean` | Penanda apakah disembunyikan dari pustaka pilihan |
-
-#### 5.2.4 `galeri_paket_wisata`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_galeri` | `bigint unsigned` | Primary Key |
-| `id_paket` | `bigint unsigned` | Foreign Key ke `paket_wisata.id_paket` (cascade delete) |
-| `foto` | `varchar(255)` | Path foto galeri destinasi |
-| `created_at`, `updated_at` | `timestamp` | Waktu pencatatan |
-
-#### 5.2.5 `desain_kaos`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_kaos` | `bigint unsigned` | Primary Key |
-| `nama_desain` | `varchar(100)` | Nama desain kaos |
-| `foto` | `varchar(255)` (nullable) | Path foto utama desain kaos |
-
-#### 5.2.6 `galeri_desain_kaos`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_galeri` | `bigint unsigned` | Primary Key |
-| `id_kaos` | `bigint unsigned` | Foreign Key ke `desain_kaos.id_kaos` (cascade delete) |
-| `foto` | `varchar(255)` | Path foto galeri desain kaos |
-| `created_at`, `updated_at` | `timestamp` | Waktu pencatatan |
-
-#### 5.2.7 `ukuran_kaos`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_ukuran` | `bigint unsigned` | Primary Key |
-| `kode_ukuran` | `varchar(10)` (unique) | Kode ukuran kaos (misal S, M, L, XL, XXL) |
-
-#### 5.2.8 `periode_paket_wisata` (Tabel Pivot)
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_periode` | `bigint unsigned` | Composite PK & FK ke `periode_polling.id_periode` |
-| `id_paket` | `bigint unsigned` | Composite PK & FK ke `paket_wisata.id_paket` |
-
-#### 5.2.9 `periode_kaos` (Tabel Pivot)
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_periode` | `bigint unsigned` | Composite PK & FK ke `periode_polling.id_periode` |
-| `id_kaos` | `bigint unsigned` | Composite PK & FK ke `desain_kaos.id_kaos` |
-
-#### 5.2.10 `partisipasi`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_vote` | `bigint unsigned` | Primary Key |
-| `id_user` | `bigint unsigned` | Foreign Key ke `users.id_user` (unique bersama `id_periode`) |
-| `id_periode` | `bigint unsigned` | Foreign Key ke `periode_polling.id_periode` |
-| `id_paket` | `bigint unsigned` | Foreign Key ke `paket_wisata.id_paket` |
-| `id_kaos` | `bigint unsigned` | Foreign Key ke `desain_kaos.id_kaos` |
-| `pilihan_kelompok` | `varchar(255)` (nullable) | Pilihan kelompok peserta yang dipilih user |
-| `waktu_submit` | `timestamp` | Waktu pengiriman suara |
-
-#### 5.2.11 `detail_ukuran_vote`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_detail` | `bigint unsigned` | Primary Key |
-| `id_vote` | `bigint unsigned` | Foreign Key ke `partisipasi.id_vote` (cascade delete) |
-| `id_ukuran` | `bigint unsigned` | Foreign Key ke `ukuran_kaos.id_ukuran` |
-| `jumlah` | `integer unsigned` | Jumlah kaos untuk ukuran terkait (default 1) |
-
-#### 5.2.12 `notifikasi`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_notifikasi` | `bigint unsigned` | Primary Key |
-| `id_user` | `bigint unsigned` | Foreign Key ke `users.id_user` (cascade delete) |
-| `judul` | `varchar(255)` | Judul notifikasi |
-| `pesan` | `text` | Isi pesan notifikasi |
-| `link` | `varchar(255)` (nullable) | Tautan tujuan saat notifikasi diklik |
-| `is_read` | `boolean` | Status baca notifikasi (default `false`) |
-| `created_at`, `updated_at` | `timestamp` | Waktu pencatatan |
-
-#### 5.2.13 `admin_activity_logs`
-| Nama Field | Tipe Data | Keterangan |
-| :--- | :--- | :--- |
-| `id_log` | `bigint unsigned` | Primary Key |
-| `id_user` | `bigint unsigned` (nullable) | ID Admin pelaku aktivitas |
-| `admin_code`, `log_code` | `varchar` (nullable) | Kode identitas admin dan log |
-| `admin_name`, `admin_email` | `varchar` | Nama dan email admin saat aktivitas terjadi |
-| `action` | `varchar(100)` | Jenis aksi yang dilakukan |
-| `description` | `text` | Deskripsi detail aktivitas |
-| `status` | `varchar(30)` | Status aksi (default `Berhasil`) |
-| `created_at` | `timestamp` | Waktu pencatatan log |
-
-*(Tabel teknis bawaan Laravel juga tersedia: `personal_access_tokens` untuk Sanctum, `email_login_otps`, `password_reset_tokens`, `sessions`, `cache`, dan `jobs`.)*
-
-### 5.3 Ringkasan Penjelasan Relasi
-
-1. **Users ke Periode Polling (One-to-Many)**: Satu Admin/Master Admin dapat membuat banyak periode polling melalui atribut `created_by`.
-2. **Periode Polling ke Paket Wisata (Many-to-Many)**: Dihubungkan melalui tabel pivot `periode_paket_wisata`.
-3. **Periode Polling ke Desain Kaos (Many-to-Many)**: Dihubungkan melalui tabel pivot `periode_kaos`.
-4. **Paket Wisata ke Galeri Paket Wisata (One-to-Many)** & **Desain Kaos ke Galeri Desain Kaos (One-to-Many)**: Setiap paket wisata atau desain kaos dapat memiliki lebih dari satu foto galeri.
-5. **Users ke Partisipasi (One-to-Many)** & **Periode Polling ke Partisipasi (One-to-Many)**: Satu user hanya dapat memiliki maksimal satu baris `partisipasi` per `periode_polling` (dijamin oleh indeks unik `['id_user', 'id_periode']`).
-6. **Paket Wisata & Desain Kaos ke Partisipasi (One-to-Many)**: Setiap baris partisipasi merujuk pada satu paket wisata (`id_paket`) dan satu desain kaos (`id_kaos`).
-7. **Partisipasi ke Detail Ukuran Vote (One-to-Many)** & **Ukuran Kaos ke Detail Ukuran Vote (One-to-Many)**: Setiap partisipasi dapat memilih satu atau lebih ukuran kaos beserta jumlahnya melalui `detail_ukuran_vote` (unik per `['id_vote', 'id_ukuran']`).
-8. **Users ke Notifikasi (One-to-Many)** & **Users ke Admin Activity Logs (One-to-Many)**: Setiap pengguna menerima notifikasi pribadi dan setiap aktivitas admin dicatat ke log aktivitas.
+### 3.9 Notifikasi In-App & Penjadwal Pengingat H-1 / Penutupan Polling (`FR-009`)
+- **Deskripsi**: Sistem harus menyediakan pusat notifikasi in-app terisolasi per pengguna serta perintah terjadwal untuk mengirim pengingat H-1 dan menutup polling setelah jam selesai lewat.
+- **Inputs**: Eksekusi `php artisan notif:polling-reminder` serta permintaan baca/hapus notifikasi di `/notifikasi`, `/admin/notifikasi`, dan `/api/notifikasi/*`.
+- **Processing**:
+  1. `KirimNotifikasiPollingReminder` harus menggunakan `now('Asia/Jakarta')` dan `->whereDate('tanggal_selesai', $besok)`.
+  2. Pengingat H-1 hanya dikirim kepada pengguna dengan `role = 'user'` dan `status = 'aktif'`.
+  3. Penutupan polling harus memfilter polling berstatus `aktif` menggunakan `->filter(fn ($p) => $p->hasEnded())`, mengubah statusnya menjadi `selesai`, serta mengirim notifikasi `Hasil Polling Tersedia` ke sivitas dan `Polling Berakhir` ke admin.
+  4. Seluruh endpoint baca/hapus notifikasi harus memfilter `where('id_user', $currentUserId)`.
+- **Outputs**: Entri tabel `notifikasi` terbuat/diperbarui dan polling yang melewati `end_time` berstatus `selesai`.
+- **Associated Use Cases**: `UC-09`.
+- **Constraints**: Kueri tanggal harus kompatibel dengan PostgreSQL (`whereDate`).
+- **Priority**: *Must Have*.
+- **Traceability**: `BG-05` → `STR-05` → `FR-009` → `KirimNotifikasiPollingReminder.php`, `Admin\NotifikasiController.php`, `Api\NotifikasiController.php` → `TC-09`.
 
 ---
 
-## 6. Antarmuka Pengguna (User Interface & Acceptance Criteria)
+## 4. Kebutuhan Non-Fungsional
 
-### 6.1 Halaman Akses User
+### 4.1 Kebutuhan Kinerja (*Performance Requirements*) (`NFR-001`)
+- Waktu muat halaman awal (*Time to First Byte* + render HTML) untuk rute web utama **sebaiknya** ≤ **2,5 detik** pada koneksi ≥ 5 Mbps.
+- Endpoint `GET /api/polling` dan `POST /api/polling/{id}/vote` **harus** merespons dalam waktu ≤ **1,5 detik** untuk kapasitas operasional hingga **1.000 akun sivitas terdaftar** dengan **200 pengguna aktif bersamaan**.
+- Daftar akun sivitas dan log aktivitas **harus** dipaginasi per 10, 25, 50, atau 100 baris per halaman.
 
-#### 6.1.1 U-01 Login User (Landing Page)
-**User Story: Masuk ke sistem menggunakan akun UGM**
-Sebagai sivitas DTEDI, saya ingin melakukan login menggunakan akun Google institusi UGM agar saya dapat mengakses layanan voting piknik secara aman sesuai hak akses pengguna.
+### 4.2 Kebutuhan Keamanan (*Safety and Security Requirements*) (`NFR-002`)
+- Kata sandi admin **harus** di-hash menggunakan `bcrypt` dengan *cost factor* **12** (`BCRYPT_ROUNDS=12`).
+- Seluruh lalu lintas HTTP produksi **harus** dienkripsi dengan **HTTPS/TLS 1.2+** dan koneksi basis data **harus** menggunakan `DB_SSLMODE=require`.
+- Seluruh input formulir web mutasi (`POST`, `PUT`, `DELETE`) **harus** divalidasi token CSRF-nya oleh Laravel.
+- Akun sivitas yang diubah menjadi `nonaktif` atau `blokir` **harus** kehilangan akses API dalam waktu ≤ **1 permintaan** berikutnya melalui pencabutan token Sanctum.
 
-**Acceptance Criteria:**
-1. User dapat mengakses halaman login pada halaman utama sistem (`/`).
-2. Sistem menyediakan tombol login menggunakan Google SSO (*Login dengan Google*).
-3. Sistem memvalidasi email wajib domain `@mail.ugm.ac.id`, terdaftar pada daftar Akun Pengguna (`role = 'user'`), dan berstatus `aktif`.
-4. Sistem menampilkan pesan kesalahan apabila domain tidak valid, akun belum terdaftar, atau akun dinonaktifkan oleh Admin.
-5. User yang berhasil login diarahkan ke halaman Beranda (`/home`).
+### 4.3 Keandalan dan Ketersediaan (*Reliability and Availability*) (`NFR-003`)
+- Aplikasi web **sebaiknya** tersedia minimal **99,5%** selama masa periode polling aktif.
+- Kegagalan koneksi ke server SMTP (timeout/auth error) saat login **tidak boleh** membatalkan proses login; pengecualian **harus** ditangkap dan dicatat ke `stderr` melalui `Log::warning()`.
+- Pembaruan nomor telepon secara bersamaan **harus** dilindungi *distributed lock* selama 5 detik (`Cache::lock`) untuk mencegah inkonsistensi data.
 
-**User Interface Login User:**
-`[Gambar 6.1 Halaman Login User]`
+### 4.4 Kebergunaan dan Faktor Manusia (*Usability and Human Factors*) (`NFR-004`)
+- Seluruh halaman web **harus** dapat diakses tanpa horizontal scroll pada lebar layar **360px** (mobile) hingga **1440px** (desktop).
+- Rasio kontras warna teks utama terhadap latar belakang **sebaiknya** memenuhi standar **WCAG 2.1 Level AA (≥ 4,5:1)**.
+- Formulir perubahan kata sandi admin **harus** menampilkan umpan balik pemenuhan 5 syarat kata sandi secara real-time melalui komponen `<x-rules>`.
 
-*Gambar 6.1 Halaman Login User*
+### 4.5 Keterpeliharaan dan Dukungan (*Maintainability and Support*) (`NFR-005`)
+- Struktur kelas PHP **harus** mematuhi standar autoloading **PSR-4** agar kompilasi *classmap* di container produksi berjalan tanpa galat.
+- Aturan validasi kata sandi **harus** didefinisikan tunggal pada `App\Models\User` (`PASSWORD_REGEX`, `PASSWORD_MESSAGE`, `passwordRules()`).
+- Seluruh migrasi basis data yang mengubah kolom bertipe enum **harus** menangani driver `pgsql` dan `mysql`/`mariadb` secara eksplisit.
 
-#### 6.1.2 U-02 Beranda (Home)
-**User Story: Mengakses halaman beranda**
-Sebagai sivitas DTEDI, saya ingin melihat informasi status polling terbaru, panduan FAQ, dan ringkasan riwayat pemilihan pada Beranda agar saya dapat mengetahui agenda voting yang sedang berlangsung maupun hasil sebelumnya.
+### 4.6 Portabilitas dan Kompatibilitas (*Portability and Compatibility*) (`NFR-006`)
+- Aplikasi **harus** dapat dijalankan melalui container Docker `dunglas/frankenphp:1-php8.4-bookworm` di Vercel maupun pada lingkungan pengembangan lokal PHP 8.2–8.4.
+- Antarmuka web **harus** berfungsi penuh pada 2 versi mayor terakhir Google Chrome, Mozilla Firefox, Microsoft Edge, dan Safari.
 
-**Acceptance Criteria:**
-1. User dapat melihat kartu status Polling Aktif (hitung mundur waktu, status belum/sudah memilih, atau pengumuman hasil voting).
-2. User dapat menekan tombol untuk mengikuti voting saat polling sedang `Aktif` dan belum memilih.
-3. User dapat melihat daftar FAQ panduan penggunaan sistem voting.
-4. User dapat melihat ringkasan riwayat pemilihan terbaru.
-
-**User Interface Beranda:**
-`[Gambar 6.2 Halaman Beranda User]`
-
-*Gambar 6.2 Halaman Beranda User*
-
-#### 6.1.3 U-03 Voting (Pilih Kelompok Peserta, Paket Wisata, Kaos, dan Konfirmasi)
-**User Story: Mengikuti proses voting**
-Sebagai sivitas DTEDI, saya ingin memilih opsi kelompok peserta, paket wisata, serta desain dan ukuran kaos pada halaman voting agar suara saya tercatat dalam pemilihan kegiatan piknik.
-
-**Acceptance Criteria:**
-1. User dapat mengakses halaman Voting (`/voting`) melalui menu navigasi atau tombol pada kartu Polling Aktif di Beranda.
-2. Sistem menampilkan alur voting 4 tahap secara dinamis sesuai data polling aktif yang dibuat oleh Admin:
-   - Tahap 1: Pemilihan kelompok peserta piknik.
-   - Tahap 2: Pemilihan paket wisata beserta detail informasi dan galeri foto.
-   - Tahap 3: Pemilihan desain kaos, *size chart*, dan rincian ukuran kaos beserta jumlahnya.
-   - Tahap 4: Tampilan rangkuman pilihan untuk dikonfirmasi sebelum suara dikirim.
-3. User hanya dapat mengirimkan suara satu kali pada setiap periode polling aktif (suara tidak dapat diubah setelah dikirim).
-
-**User Interface Halaman Voting:**
-- `[Gambar 6.3 Halaman Voting - Tahap 1 Pemilihan Kelompok]`
-- `[Gambar 6.4 Halaman Voting - Tahap 2 Pemilihan Paket Wisata]`
-- `[Gambar 6.5 Halaman Voting - Tahap 3 Pemilihan Desain & Ukuran Kaos]`
-- `[Gambar 6.6 Halaman Voting - Tahap 4 Rangkuman & Konfirmasi]`
-
-#### 6.1.4 U-04 Riwayat Voting
-**User Story: Melihat riwayat pemilihan**
-Sebagai sivitas DTEDI, saya ingin mengakses halaman riwayat pemilihan agar saya dapat melihat daftar periode voting yang telah selesai beserta hasil pemenangnya dan catatan pilihan saya.
-
-**Acceptance Criteria:**
-1. User dapat mengakses halaman Riwayat (`/riwayat`) melalui menu navigasi pada header.
-2. Sistem menampilkan daftar periode polling yang telah selesai dan dipublikasikan oleh Admin.
-3. User dapat melihat detail hasil voting dari setiap periode riwayat (pemenang paket wisata, desain kaos, dan rincian perolehan suara) serta riwayat pilihan pribadi.
-
-**User Interface Riwayat Voting:**
-`[Gambar 6.7 Halaman Riwayat Voting]`
-
-*Gambar 6.7 Halaman Riwayat Voting*
-
-#### 6.1.5 U-05 Profil User
-**User Story: Mengelola profil pengguna**
-Sebagai sivitas DTEDI, saya ingin mengakses halaman profil akun agar saya dapat melihat dan memperbarui informasi profil saya.
-
-**Acceptance Criteria:**
-1. User dapat mengakses halaman Profil (`/profile`) melalui menu profil pada header.
-2. Sistem menampilkan informasi akun sivitas DTEDI yang sedang login.
-3. User dapat memperbarui data profil yang tersedia dan menyimpannya ke sistem.
-
-**User Interface Profil User:**
-`[Gambar 6.8 Halaman Profil User]`
-
-*Gambar 6.8 Halaman Profil User*
-
-#### 6.1.6 U-06 Notifikasi User
-**User Story: Mengakses halaman notifikasi**
-Sebagai sivitas DTEDI, saya ingin melihat daftar notifikasi terkait konfirmasi suara maupun informasi voting pada halaman Notifikasi agar saya tidak melewatkan informasi penting.
-
-**Acceptance Criteria:**
-1. User dapat mengakses halaman Notifikasi (`/notifikasi`) melalui ikon/menu notifikasi.
-2. Sistem menampilkan daftar notifikasi yang masuk beserta status baca (belum dibaca / sudah dibaca).
-3. User dapat menandai notifikasi sebagai sudah dibaca (satuan maupun semua) serta menghapus notifikasi (satuan, terpilih, atau semua).
-
-**User Interface Notifikasi User:**
-`[Gambar 6.9 Halaman Notifikasi User]`
-
-*Gambar 6.9 Halaman Notifikasi User*
+### 4.7 Atribut Kualitas Lainnya (*Other Quality Attributes*) (`NFR-007`)
+- **Auditabilitas**: 100% aksi mutasi administratif (akun, admin, polling, profil) **harus** menghasilkan 1 baris log pada `admin_activity_logs` berisi kode log, deskripsi, nama pelaku, dan waktu WIB.
+- **Modifiabilitas**: Setiap kebutuhan memiliki pengidentifikasi unik (`FR-001`–`FR-009`, `NFR-001`–`NFR-007`) yang terhubung ke Matriks Keterlacakan (`8.3`).
 
 ---
 
-### 6.2 Halaman Akses Admin & Master Admin
+## 5. Kebutuhan Antarmuka Eksternal
 
-#### 6.2.1 A-01 Login Admin
-**User Story: Masuk ke panel admin**
-Sebagai Admin/Master Admin VONIC, saya ingin melakukan login menggunakan akun admin agar saya dapat mengakses dashboard manajemen secara aman.
+### 5.1 Antarmuka Pengguna (*User Interfaces*)
+Antarmuka pengguna dibangun menggunakan Tailwind CSS dan Alpine.js, dibagi menjadi Portal Sivitas dan Panel Admin:
+- **Portal Sivitas**: Menampilkan kartu polling aktif, galeri foto paket wisata dan desain kaos, pemilih ukuran kaos, riwayat partisipasi, profil, serta dropdown lonceng notifikasi.
+- **Panel Admin**: Menampilkan sidebar navigasi, kartu ringkasan dashboard, tabel data dengan filter/pencarian/paginasi, pill status (`Aktif` hijau, `Nonaktif` & `Blokir` merah), modal form, serta komponen `<x-rules>`.
 
-**Acceptance Criteria:**
-1. Admin dapat mengakses halaman login khusus melalui `/admin/login`.
-2. Sistem menyediakan formulir input Email Institusi (`@mail.ugm.ac.id`) dan Kata Sandi.
-3. Sistem memvalidasi kredensial dan hak akses (`admin` atau `master_admin`) sebelum mengarahkan ke Dashboard Admin.
-4. Sistem menyediakan fitur *Lupa Kata Sandi* untuk pemulihan akses akun admin.
+> **[RUANG KOSONG GAMBAR 5.1]**
+> *Sisipkan tangkapan layar Hi-Fi Portal Sivitas: halaman Login Google (`/user-login`) dan Beranda (`/home`).*
+>
+> **Gambar 5.1** — Antarmuka Hi-Fi Portal Sivitas (Login & Beranda).
 
-**User Interface Login Admin:**
-`[Gambar 6.10 Halaman Login Admin]`
+> **[RUANG KOSONG GAMBAR 5.2]**
+> *Sisipkan tangkapan layar Hi-Fi Portal Sivitas: halaman Voting (`/voting`), Riwayat (`/riwayat`), dan Profil (`/profile`).*
+>
+> **Gambar 5.2** — Antarmuka Hi-Fi Portal Sivitas (Voting, Riwayat, & Profil).
 
-*Gambar 6.10 Halaman Login Admin*
+> **[RUANG KOSONG GAMBAR 5.3]**
+> *Sisipkan tangkapan layar Hi-Fi Panel Admin: Dashboard (`/admin/dashboard`), Buat/Jadwalkan Polling (`/admin/polling/create`), Polling Aktif (`/admin/polling/aktif`), dan Arsip (`/admin/polling/arsip`).*
+>
+> **Gambar 5.3** — Antarmuka Hi-Fi Panel Admin (Dashboard & Kelola Polling).
 
-#### 6.2.2 A-02 Dashboard Admin
-**User Story: Memantau ringkasan sistem di dashboard**
-Sebagai Admin VONIC, saya ingin mengakses halaman dashboard utama agar saya dapat melihat ringkasan pemungutan suara, sisa waktu polling, dan hasil sementara secara cepat.
+> **[RUANG KOSONG GAMBAR 5.4]**
+> *Sisipkan tangkapan layar Hi-Fi Panel Admin: Kelola Akun dengan filter & pill status `Blokir` (`/admin/akun`), Kelola Admin (`/admin/kelola-admin`), dan Profil Admin (`/admin/profil`).*
+>
+> **Gambar 5.4** — Antarmuka Hi-Fi Panel Admin (Kelola Akun, Kelola Admin, & Profil).
 
-**Acceptance Criteria:**
-1. Sistem otomatis menampilkan halaman `/admin/dashboard` setelah Admin berhasil login.
-2. Dashboard menyajikan panel **Ringkasan Pemungutan Suara** (persentase partisipasi, jumlah suara masuk, dan jumlah yang belum memilih).
-3. Dashboard menyajikan panel **Waktu Tersisa** (*countdown* hari, jam, menit beserta jadwal deadline WIB).
-4. Dashboard menyajikan panel **Aktivitas Terbaru** dan **Hasil Sementara** pilihan teratas di setiap kategori.
+### 5.2 Antarmuka Perangkat Keras (*Hardware Interfaces*)
+Sistem tidak memerlukan antarmuka perangkat keras khusus. Sistem hanya berinteraksi dengan perangkat input/output standar komputer atau ponsel (layar, keyboard, pointer/layar sentuh) dan sistem berkas lokal peramban untuk unggah gambar/CSV.
 
-**User Interface Dashboard Admin:**
-`[Gambar 6.11 Halaman Dashboard Admin]`
+### 5.3 Antarmuka Perangkat Lunak (*Software Interfaces*)
+| Komponen Eksternal | Pustaka / Driver | Format Pertukaran Data | Fungsi |
+| :--- | :--- | :--- | :--- |
+| **Google OAuth 2.0** | `laravel/socialite` | HTTPS Redirect + JSON Token | Verifikasi identitas dan email `@mail.ugm.ac.id` sivitas. |
+| **Neon PostgreSQL** | `pdo_pgsql` (PHP 8.4) | SQL Relasional | Penyimpanan data aplikasi, sesi, cache, dan antrean. |
+| **Server SMTP** | Symfony Mailer | MIME / HTML Email | Pengiriman tautan reset kata sandi dan notifikasi login. |
+| **REST API Internal** | `laravel/sanctum` | JSON (`application/json`) | Komunikasi asinkron frontend Portal Sivitas dengan backend. |
 
-*Gambar 6.11 Halaman Dashboard Admin*
-
-#### 6.2.3 A-03 Manajemen Polling (Tambah, Aktif, dan Arsip)
-**User Story: Mengelola periode polling dan riwayat voting**
-Sebagai Admin VONIC, saya ingin membuat, memantau, mengekspor rekap kaos, dan mengarsipkan periode polling agar proses pemilihan kegiatan piknik berjalan terstruktur.
-
-**Acceptance Criteria:**
-1. Admin dapat mengakses halaman **Tambah Polling** (`/admin/polling/create`) untuk menentukan nama periode, jadwal mulai & selesai (WIB), mode kelompok peserta, daftar paket wisata (foto galeri, detail, fasilitas), desain kaos (foto galeri), dan ukuran kaos beserta *size chart*.
-2. Admin dapat mengakses halaman **Polling Aktif** (`/admin/polling/aktif`) untuk melihat jumlah partisipan, rekap suara per kategori (Dosen/Tendik atau digabung), rekap ukuran kaos, mengekspor rekap kaos ke Excel, serta mengumumkan pemenang.
-3. Admin dapat mengakses halaman **Polling Arsip** (`/admin/polling/arsip`) untuk melihat riwayat seluruh polling, membatalkan jadwal (`Terjadwal`), mempublikasikan (`Draft`), mengatur akses visibilitas hasil (`is_public`), dan menghapus polling (`Draft`/`Selesai`).
-
-**User Interface Manajemen Polling:**
-- `[Gambar 6.12 Halaman Tambah/Edit Polling]`
-- `[Gambar 6.13 Halaman Polling Aktif & Rekapitulasi]`
-- `[Gambar 6.14 Halaman Polling Arsip]`
-
-#### 6.2.4 A-04 Pengelolaan Akun Pengguna
-**User Story: Mengelola data akun sivitas DTEDI**
-Sebagai Admin VONIC, saya ingin mengelola data akun sivitas DTEDI agar hanya pengguna yang terdaftar dan aktif yang dapat mengikuti voting.
-
-**Acceptance Criteria:**
-1. Admin dapat mengakses halaman **Akun Pengguna** (`/admin/akun`) melalui sidebar admin.
-2. Admin dapat memfilter daftar akun berdasarkan kategori (Semua/Dosen/Tendik), unit kerja, status (`Aktif`/`Nonaktif`), maupun pencarian nama/email/telepon.
-3. Admin dapat menambahkan akun pengguna baru secara manual maupun melalui fitur **Import CSV**.
-4. Admin dapat mengubah data akun (termasuk status `Aktif`/`Nonaktif`) dan menghapus akun pengguna.
-
-**User Interface Pengelolaan Akun Pengguna:**
-`[Gambar 6.15 Halaman Pengelolaan Akun Pengguna]`
-
-*Gambar 6.15 Halaman Pengelolaan Akun Pengguna*
-
-#### 6.2.5 A-05 Profil Admin & Log Aktivitas
-**User Story: Mengelola profil dan memantau log aktivitas admin**
-Sebagai Admin VONIC, saya ingin mengakses halaman profil akun agar saya dapat memperbarui data diri, foto profil, dan kata sandi, serta memantau riwayat aktivitas akun.
-
-**Acceptance Criteria:**
-1. Admin dapat mengakses halaman **Profil Admin** (`/admin/profil`) melalui menu profil pada header.
-2. Admin dapat memperbarui nama, foto profil, dan kata sandi akun.
-3. Admin dapat melihat riwayat log aktivitas pada halaman profil (Master Admin memiliki hak hapus log aktivitas).
-
-**User Interface Profil Admin:**
-`[Gambar 6.16 Halaman Profil Admin]`
-
-*Gambar 6.16 Halaman Profil Admin*
-
-#### 6.2.6 A-06 Kelola Akun Admin (Khusus Master Admin)
-**User Story: Mengelola akun Admin sistem**
-Sebagai Master Admin VONIC, saya ingin mengelola daftar akun Admin agar hak akses pengelolaan polling hanya dimiliki oleh pihak yang berwenang.
-
-**Acceptance Criteria:**
-1. Master Admin dapat mengakses halaman **Kelola Akun Admin** (`/admin/kelola-admin`).
-2. Sistem menampilkan daftar seluruh akun `master_admin` dan `admin` serta fitur pencarian.
-3. Master Admin dapat menambahkan akun Admin baru (`@mail.ugm.ac.id`, kata sandi minimal 8 karakter), mengubah data/kata sandi Admin, dan menghapus akun Admin.
-4. Akses ke menu ini ditolak untuk Admin biasa (`role = 'admin'`).
-
-**User Interface Kelola Akun Admin:**
-`[Gambar 6.17 Halaman Kelola Akun Admin (Master Admin)]`
-
-*Gambar 6.17 Halaman Kelola Akun Admin (Master Admin)*
+### 5.4 Antarmuka Komunikasi (*Communications Interfaces*)
+- **HTTP/HTTPS**: Port `443` (TLS) pada domain produksi `vonic-navy.vercel.app`.
+- **PostgreSQL**: Port `5432` dengan enkripsi SSL wajib (`DB_SSLMODE=require`).
+- **SMTP**: Port `587` dengan enkripsi **STARTTLS** untuk koneksi ke `smtp.gmail.com` atau `sandbox.smtp.mailtrap.io`.
 
 ---
 
-## 7. Reference
+## 6. Kebutuhan Lainnya
 
-| Document | Version | Link |
-| :--- | :---: | :--- |
-| Figma UI/UX | 1.0 | [UI](https://www.figma.com/design/g9cQKH86tyM6CceKV6wyMx/UI-Kelompok-21?node-id=0-1&t=Ea6VXrRnbsxm2isJ-1) dan [UX](https://www.figma.com/board/LYr1eAgmRfM5z8jTkOaa4J/UX-Kelompok-21?node-id=35-2033&t=d3jVCkMG4JzSzEAp-1) |
-| Dokumen MVP | 1.0 | [MVP](https://docs.google.com/document/d/1KSj3Vn56_ImJcRt070e_sa7RxtkYlwhT/edit?usp=drive_link&ouid=114311645978978553931&rtpof=true&sd=true) |
-| Project Timeline | 1.0 | [Google Sheets](https://docs.google.com/spreadsheets/d/17zvcr0UdEeLlNrFEEpaWh0Wxz7fIXR-44VO9xkbeA2U/edit?usp=drive_link) |
-| Repository GitHub FE | 1.0 | [GitHub FE](https://github.com/RanaA08) |
-| Repository GitHub BE | 1.0 | [GitHub BE](https://github.com/Ruhana08/pad_vonic.git) |
-| Weekly Report | 1.0 | [Google Drive](https://drive.google.com/drive/folders/1py26xBSG76afpV40zZrbVKME0wgKsYuV?usp=drive_link) |
+### 6.1 Kebutuhan Hukum dan Regulasi (*Legal or Regulatory Requirements*)
+- Data pribadi sivitas (nama, NIP, email, unit kerja, nomor telepon, foto) hanya diproses untuk keperluan pemilihan internal DTEDI SV UGM dan dilindungi hak akses berbasis peran (`RBAC`).
+- Daftar suara individual bersifat rahasia terhadap sesama sivitas; sivitas hanya dapat melihat riwayat pilihannya sendiri dan rekapitulasi agregat hasil polling yang dipublikasikan (`is_public = true`).
+
+### 6.2 Pengemasan, Instalasi, dan Deployment (*Packaging, Installation, and Deployment*)
+- Aplikasi dikemas dalam `Dockerfile` multi-stage (`base` → `dependencies` → `assets` → `runtime` FrankenPHP) dengan `composer dump-autoload --no-dev --classmap-authoritative` dan `npm run build`.
+- Deployment otomatis dipicu melalui `git push origin main` ke repositori GitHub `eiswada/Vonic.git` yang terhubung dengan Vercel.
+- Migrasi skema basis data Neon PostgreSQL dijalankan melalui `php artisan migrate --force` atau eksekusi SQL manual yang disinkronkan ke tabel `migrations`.
+
+### 6.3 Internasionalisasi dan Lokalisasi (*Internationalization and Localization*)
+- Bahasa antarmuka, pesan validasi, notifikasi, dan email menggunakan **Bahasa Indonesia** (`APP_LOCALE=en` untuk fallback sistem Laravel dengan seluruh teks UI/pesan dalam Bahasa Indonesia).
+- Zona waktu baku adalah **`Asia/Jakarta` (WIB / UTC+7)**; format tampilan tanggal menggunakan `dd/mm/yyyy` dan waktu `HH:ii WIB`.
+
+### 6.4 Kebutuhan Data (*Data Requirements*)
+Skema basis data PostgreSQL mencakup 13 tabel inti:
+`users`, `periode_polling`, `paket_wisata`, `galeri_paket_wisata`, `periode_paket_wisata`, `desain_kaos`, `galeri_desain_kaos`, `periode_kaos`, `ukuran_kaos`, `partisipasi`, `detail_ukuran_vote`, `notifikasi`, dan `admin_activity_logs` (ditambah tabel infrastruktur Laravel: `sessions`, `cache`, `personal_access_tokens`, `password_reset_tokens`, `migrations`).
+
+---
+
+## 7. Verifikasi dan Validasi
+
+### 7.1 Metode Verifikasi Kebutuhan (*Requirements Verification Methods*)
+| ID Kebutuhan | Metode Verifikasi | Kriteria Uji Singkat |
+| :--- | :--- | :--- |
+| `FR-001` | *Test* & *Demonstration* | Login Google `@mail.ugm.ac.id` sukses; email non-UGM ditolak; status `nonaktif`/`blokir` ditolak; email & lonceng admin terkirim. |
+| `FR-002` | *Test* | Token Sanctum lama milik akun yang diubah menjadi `blokir`/`nonaktif` menerima `403` dan terhapus dari DB. |
+| `FR-003` | *Test* & *Demonstration* | Admin nonaktif ditolak login; admin dengan `must_change_password = true` dialihkan ke `/admin/profil`. |
+| `FR-004` | *Test* & *Inspection* | Validasi `User::passwordRules()` dan `current_password` menolak input tidak valid; reset password via SMTP port `587` berhasil. |
+| `FR-005` | *Demonstration* & *Test* | Filter `Blokir`, modal edit `Blokir`, dan pill merah `Blokir` tampil serta tersimpan ke Neon PostgreSQL. |
+| `FR-006` | *Test* | Admin biasa mengakses `/admin/kelola-admin` dialihkan ke `/admin/dashboard` dengan flash `warning`. |
+| `FR-007` | *Demonstration* & *Test* | Polling dapat dibuat, dijadwalkan, dipublikasikan, diumumkan pemenangnya, diekspor kaosnya, dan diarsipkan. |
+| `FR-008` | *Test* | Voting pertama sukses (`201`); voting kedua pada periode sama oleh user sama ditolak; notifikasi terkirim. |
+| `FR-009` | *Test* & *Analysis* | `php artisan notif:polling-reminder` hanya mengirim H-1 ke user `aktif` dan menutup polling setelah `hasEnded() === true`. |
+| `NFR-001`–`NFR-007` | *Analysis* & *Inspection* | Pengukuran waktu respons, verifikasi `php -l`, inspeksi `BCRYPT_ROUNDS=12`, `DB_SSLMODE=require`, dan uji responsivitas layar. |
+
+### 7.2 Kriteria Penerimaan (*Acceptance Criteria*)
+1. Seluruh kebutuhan berprioritas *Must Have* (`FR-001` sampai `FR-009`) lulus pengujian fungsional di lingkungan produksi Vercel + Neon PostgreSQL.
+2. Seluruh migrasi basis data berjalan tanpa galat pada Neon PostgreSQL.
+3. Pengiriman email reset kata sandi dan email notifikasi login berfungsi melalui SMTP port `587`, serta notifikasi lonceng tercatat di tabel `notifikasi` sesuai peran.
+4. Pengujian kontrol akses mengonfirmasi isolasi penuh antara `user`, `admin`, dan `master_admin`.
+
+---
+
+## 8. Lampiran
+
+### 8.1 Lampiran A: Glosarium (*Glossary*)
+- **Fail-Safe Email**: Penanganan pengiriman email di dalam `try/catch` agar gangguan SMTP tidak menghentikan alur login utama.
+- **Pill Status**: Indikator kapsul berwarna pada tabel manajemen akun (`Aktif`, `Nonaktif`, `Blokir`).
+- **One Person, One Vote**: Prinsip satu suara sah per pemilih pada setiap periode polling.
+
+### 8.2 Lampiran B: Skenario Penggunaan (*Use Cases / Scenarios*)
+- **UC-01 (Login Sivitas)**: Sivitas memilih login Google → verifikasi domain `@mail.ugm.ac.id` → cek `isAktif()` → terbitkan token Sanctum → kirim email login & lonceng admin → masuk `/home`.
+- **UC-02 (Blokir Akun Sivitas)**: Admin memilih `Blokir` di `/admin/akun` → status tersimpan & token dicabut → permintaan API berikutnya ditolak `403` oleh `EnsureUserAktif`.
+- **UC-03 (Login Admin Baru)**: Master Admin membuat admin (`must_change_password = true`) → admin login → `AdminMiddleware` alihkan ke `/admin/profil` → admin isi `current_password` + sandi baru sesuai `<x-rules>` → `must_change_password = false` → akses dashboard terbuka.
+- **UC-08 (Voting Sivitas)**: Sivitas membuka `/voting` → memilih paket wisata, desain kaos, dan jumlah ukuran → kirim `POST /api/polling/{id}/vote` → data tersimpan ke `partisipasi` & `detail_ukuran_vote` → notifikasi terkirim.
+
+### 8.3 Lampiran C: Matriks Keterlacakan (*Traceability Matrix*)
+| Tujuan Bisnis | Stakeholder Req | Software Req | Berkas Implementasi Utama | ID Uji |
+| :--- | :--- | :--- | :--- | :--- |
+| `BG-01` | `STR-01` | `FR-001`, `FR-002`, `FR-005` | `GoogleAuthController.php`, `EnsureUserAktif.php`, `AkunController.php` | `TC-01`, `TC-02`, `TC-05` |
+| `BG-02` | `STR-02` | `FR-008` | `Api\PollingController.php`, `Partisipasi.php`, `voting.blade.php` | `TC-08` |
+| `BG-03` | `STR-03` | `FR-007` | `PollingController.php`, `PollingAktifController.php`, `PollingArsipController.php` | `TC-07` |
+| `BG-04` | `STR-04` | `FR-003`, `FR-004`, `FR-006` | `AuthController.php`, `AdminMiddleware.php`, `MasterAdminMiddleware.php`, `KelolaAdminController.php`, `ProfilController.php` | `TC-03`, `TC-04`, `TC-06` |
+| `BG-05` | `STR-05` | `FR-001`, `FR-003`, `FR-009` | `LoginNotificationMail.php`, `Notifikasi.php`, `KirimNotifikasiPollingReminder.php` | `TC-01`, `TC-03`, `TC-09` |
+
+### 8.4 Lampiran D: Diagram Pendukung (*Supporting Diagrams*)
+
+#### Gambar 8.1 — Diagram Arsitektur Deployment VONIC Web
+```mermaid
+flowchart TB
+    Client["Peramban Pengguna (Desktop / Mobile)"] -->|"HTTPS :443"| Vercel["Vercel Container\n(FrankenPHP + Caddy + Laravel 12)"]
+    Vercel -->|"OAuth 2.0 HTTPS"| Google["Google Identity (@mail.ugm.ac.id)"]
+    Vercel -->|"PDO PgSQL :5432 (SSL)"| Neon[("Neon Serverless PostgreSQL\n(Data, Sessions, Cache)")]
+    Vercel -->|"SMTP :587 STARTTLS"| Mail["Server SMTP\n(Gmail / Mailtrap)"]
+```
+
+#### Gambar 8.2 — *Use Case Diagram* Sistem VONIC Web
+```mermaid
+flowchart LR
+    Sivitas(["Sivitas"])
+    Admin(["Admin"])
+    Master(["Master Admin"])
+    Scheduler(["Scheduler CLI"])
+
+    Sivitas --> UC1["Login Google SSO"]
+    Sivitas --> UC2["Lihat Polling & Voting"]
+    Sivitas --> UC3["Lihat Riwayat & Profil"]
+    Sivitas --> UC4["Kelola Notifikasi Pribadi"]
+
+    Admin --> UC5["Login Panel Admin"]
+    Admin --> UC6["Kelola Polling & Paket/Kaos"]
+    Admin --> UC7["Umumkan Hasil & Ekspor Kaos"]
+    Admin --> UC8["Kelola Akun Sivitas (Aktif/Nonaktif/Blokir)"]
+    Admin --> UC9["Ubah Profil & Kata Sandi"]
+
+    Master --> UC5
+    Master --> UC10["Kelola Akun Admin"]
+    Master --> UC11["Hapus Log Aktivitas Admin"]
+
+    Scheduler --> UC12["Kirim Reminder H-1 & Tutup Polling"]
+```
+
+#### Gambar 8.3 — *Entity Relationship Diagram* (ERD) Basis Data VONIC
+```mermaid
+erDiagram
+    USERS ||--o{ PERIODE_POLLING : "membuat (created_by)"
+    USERS ||--o{ PARTISIPASI : "mengisi (id_user)"
+    USERS ||--o{ NOTIFIKASI : "menerima (id_user)"
+    USERS ||--o{ ADMIN_ACTIVITY_LOGS : "mencatat (id_user)"
+    PERIODE_POLLING ||--o{ PERIODE_PAKET_WISATA : "memiliki"
+    PAKET_WISATA ||--o{ PERIODE_PAKET_WISATA : "dipilih_di"
+    PAKET_WISATA ||--o{ GALERI_PAKET_WISATA : "memiliki"
+    PERIODE_POLLING ||--o{ PERIODE_KAOS : "memiliki"
+    DESAIN_KAOS ||--o{ PERIODE_KAOS : "dipilih_di"
+    DESAIN_KAOS ||--o{ GALERI_DESAIN_KAOS : "memiliki"
+    PERIODE_POLLING ||--o{ PARTISIPASI : "mencatat"
+    PARTISIPASI ||--o{ DETAIL_UKURAN_VOTE : "merinci"
+    UKURAN_KAOS ||--o{ DETAIL_UKURAN_VOTE : "berukuran"
+```
+
+#### Gambar 8.4 — *Sequence Diagram*: Autentikasi Sivitas, Penegakan `EnsureUserAktif`, & Notifikasi Login
+```mermaid
+sequenceDiagram
+    actor S as Sivitas
+    participant G as Google OAuth
+    participant C as GoogleAuthController
+    participant DB as Neon PostgreSQL
+    participant M as LoginNotificationMail (SMTP)
+    participant API as REST API + EnsureUserAktif
+
+    S->>G: Klik "Login dengan Email UGM"
+    G-->>C: Callback email (@mail.ugm.ac.id)
+    C->>DB: Cari user (role='user')
+    alt Status nonaktif atau blokir
+        C-->>S: Redirect /user-login + pesan error
+    else Status aktif
+        C->>DB: Buat Sanctum token + Notifikasi "Sivitas Login" ke Admin
+        C->>M: Kirim email notifikasi login (fail-safe)
+        C-->>S: Simpan token di localStorage & redirect /home
+    end
+    S->>API: Request /api/polling (Bearer Token)
+    API->>DB: Cek user->isAktif() via EnsureUserAktif
+    alt Akun diubah menjadi blokir/nonaktif
+        API->>DB: Hapus semua token Sanctum user
+        API-->>S: 403 Forbidden
+    else Akun aktif
+        API-->>S: 200 OK (Data Polling)
+    end
+```
+
+#### Gambar 8.5 — *Sequence Diagram*: Login Admin, `must_change_password`, & Pembaruan Profil
+```mermaid
+sequenceDiagram
+    actor A as Admin
+    participant AC as AuthController
+    participant AM as AdminMiddleware
+    participant PC as ProfilController
+    participant DB as Neon PostgreSQL
+    participant M as LoginNotificationMail (SMTP)
+
+    A->>AC: POST /login (email, password)
+    AC->>DB: Verifikasi kredensial & isAktif()
+    alt Akun nonaktif / blokir
+        AC-->>A: Tolak login (403 / error)
+    else Akun aktif
+        AC->>DB: Notifikasi lonceng admin
+        AC->>M: Kirim email notifikasi login
+        AC-->>A: Redirect ke /admin/dashboard
+    end
+    A->>AM: Akses /admin/dashboard
+    alt must_change_password == true
+        AM-->>A: Redirect ke /admin/profil + warning
+        A->>PC: POST /admin/profil/update (current_password, password)
+        PC->>DB: Validasi current_password & passwordRules(), set must_change_password = false
+        PC-->>A: Redirect /admin/profil + sukses
+    else must_change_password == false
+        AM-->>A: Izinkan akses /admin/dashboard
+    end
+```
+
+#### Gambar 8.6 — *Sequence Diagram*: Pelaksanaan Voting & Pencatatan Suara Sivitas
+```mermaid
+sequenceDiagram
+    actor S as Sivitas
+    participant V as Halaman /voting
+    participant API as Api\PollingController
+    participant DB as Neon PostgreSQL
+
+    S->>V: Pilih Paket Wisata, Desain Kaos, & Ukuran
+    V->>API: POST /api/polling/{id}/vote (Bearer Token)
+    API->>DB: Cek EnsureUserAktif + status polling aktif + belum vote
+    alt Sudah pernah vote atau polling tidak aktif
+        API-->>V: 400/403 Error
+    else Valid
+        API->>DB: Simpan Partisipasi & DetailUkuranVote
+        API->>DB: Notifikasi lonceng ke Sivitas & semua Admin
+        API-->>V: 201 Created ("Voting berhasil disimpan")
+    end
+```
+
+#### Gambar 8.7 — *Class Diagram* Model Inti Sistem VONIC
+```mermaid
+classDiagram
+    class User {
+        +int id_user
+        +string nama
+        +string email
+        +string role
+        +string status
+        +bool must_change_password
+        +isAdmin() bool
+        +isMasterAdmin() bool
+        +isAktif() bool
+        +passwordRules(bool required) array
+    }
+    class PeriodePolling {
+        +int id_periode
+        +string nama_periode
+        +date tanggal_mulai
+        +date tanggal_selesai
+        +string status
+        +array config
+        +isStarted() bool
+        +hasEnded() bool
+        +getStatusTampilAttribute() string
+    }
+    class Partisipasi {
+        +int id_partisipasi
+        +int id_user
+        +int id_periode
+        +int id_paket
+        +int id_kaos
+    }
+    class Notifikasi {
+        +int id_notifikasi
+        +int id_user
+        +string judul
+        +string pesan
+        +bool is_read
+        +kirim(...) Notifikasi
+        +kirimKeSemuaAdmin(...) void
+    }
+    User "1" --> "0..*" PeriodePolling : creates
+    User "1" --> "0..*" Partisipasi : submits
+    User "1" --> "0..*" Notifikasi : receives
+    PeriodePolling "1" --> "0..*" Partisipasi : contains
+```
+
+#### Gambar 8.8 — *State Diagram* Siklus Hidup Periode Polling
+```mermaid
+stateDiagram-v2
+    [*] --> Draft : Simpan sebagai Draft
+    [*] --> Terjadwal : Publikasikan (now < start_at)
+    [*] --> Aktif : Publikasikan (start_at <= now <= end_at)
+    Draft --> Terjadwal : Publikasikan (now < start_at)
+    Draft --> Aktif : Publikasikan (now >= start_at)
+    Terjadwal --> Aktif : Waktu mencapai start_at
+    Terjadwal --> Draft : Batalkan Jadwal
+    Aktif --> Selesai : Waktu melewati end_at / Umumkan Pemenang
+    Selesai --> [*] : Diarsipkan
+```
+
+---
+
+## 9. Indeks
+
+- **AdminMiddleware**: `FR-003`, `8.3`, `8.4`
+- **AkunController**: `FR-002`, `FR-005`, `8.3`
+- **Blokir**: `1.2`, `2.1`, `2.2`, `FR-001`, `FR-002`, `FR-005`, `6.4`
+- **EnsureUserAktif**: `2.2`, `FR-002`, `4.2`, `4.5`, `8.3`, `8.4`
+- **Google OAuth (`@mail.ugm.ac.id`)**: `1.2`, `2.1`, `2.4`, `FR-001`, `5.3`
+- **KelolaAdminController**: `FR-004`, `FR-006`, `8.3`
+- **KirimNotifikasiPollingReminder**: `1.2`, `FR-009`, `8.3`
+- **LoginNotificationMail**: `2.2`, `2.4`, `FR-001`, `FR-003`, `4.3`, `8.3`, `8.4`
+- **MasterAdminMiddleware**: `FR-006`, `8.3`
+- **must_change_password**: `2.2`, `FR-003`, `FR-004`, `FR-006`, `6.4`, `8.4`
+- **Neon PostgreSQL**: `2.1`, `2.4`, `4.2`, `5.3`, `6.2`, `6.4`
+- **Sanctum**: `1.2`, `1.5`, `2.1`, `FR-001`, `FR-002`, `5.3`
+- **SMTP (Port 587)**: `1.5`, `2.4`, `FR-004`, `5.3`, `5.4`
+- **User::passwordRules()**: `FR-004`, `4.5`, `8.3`
+- **Vercel**: `2.4`, `2.5`, `4.2`, `5.4`, `6.2`
