@@ -65,6 +65,16 @@ Route::get('/home', function () {
         ->take(3)
         ->values();
 
+    foreach ($riwayatList->concat([$pollingAktif])->filter() as $p) {
+        $p->setAttribute('config', \Illuminate\Support\Arr::except($p->config ?? [], ['final_snapshot']));
+        $p->setAttribute('partisipan_count', $p->partisipasi->count());
+        if ($p->status === 'selesai' && (bool) ($p->is_public ?? true)) {
+            $p->partisipasi->makeHidden(['id_partisipasi', 'id_user', 'pilihan_kelompok', 'waktu_submit']);
+        } else {
+            $p->setRelation('partisipasi', collect());
+        }
+    }
+
     return view('home', compact('pollingAktif', 'riwayatList'));
 })->name('home');
 
