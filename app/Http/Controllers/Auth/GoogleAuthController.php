@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\LoginNotificationMail;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -25,7 +27,7 @@ class GoogleAuthController extends Controller
      * Callback dari Google setelah user login.
      * Validasi domain UGM, cek database pemilih, buat Sanctum token, simpan di localStorage via redirect.
      */
-    public function callback()
+    public function callback(Request $request)
     {
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
@@ -63,6 +65,8 @@ class GoogleAuthController extends Controller
 
         // Buat Sanctum token
         $token = $user->createToken('vonic-user')->plainTextToken;
+
+        LoginNotificationMail::sendSafely($user, $request, 'Google OAuth (Web)');
 
         // Kirim token + data user ke frontend via hidden page (localStorage hanya bisa diset via JS)
         $userData = json_encode([

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\LoginNotificationMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -64,6 +65,8 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('vonic-api')->plainTextToken;
+
+        LoginNotificationMail::sendSafely($user, $request, 'Login API / Mobile');
 
         return response()->json([
             'success' => true,
