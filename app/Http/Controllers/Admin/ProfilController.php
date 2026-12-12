@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class ProfilController extends Controller
 {
@@ -71,16 +72,29 @@ class ProfilController extends Controller
 
     public function updateProfile(Request $request)
     {
+        $adminUser = Auth::user() ?? User::where('role', 'admin')->first() ?? User::first();
+
+        if ($request->filled('email')) {
+            $request->merge(['email' => strtolower(trim((string) $request->email))]);
+        }
+
         $request->validate([
             'nama'  => 'required|string|max:150',
-            'email' => 'required|email|max:150',
+            'email' => [
+                'required',
+                'email',
+                'ends_with:@mail.ugm.ac.id',
+                'max:150',
+                Rule::unique('users', 'email')->ignore($adminUser?->id_user, 'id_user'),
+            ],
         ], [
-            'nama.required'  => 'Nama admin wajib diisi.',
-            'email.required' => 'Email admin wajib diisi.',
-            'email.email'    => 'Format email tidak valid.',
+            'nama.required'   => 'Nama admin wajib diisi.',
+            'email.required'  => 'Email admin wajib diisi.',
+            'email.email'     => 'Format email tidak valid.',
+            'email.ends_with' => 'Email admin wajib menggunakan domain @mail.ugm.ac.id.',
+            'email.unique'    => 'Email tersebut sudah digunakan oleh akun lain.',
         ]);
 
-        $adminUser = Auth::user() ?? User::where('role', 'admin')->first() ?? User::first();
         if ($adminUser) {
             $adminUser->nama = $request->nama;
             $adminUser->email = $request->email;

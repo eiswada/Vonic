@@ -762,8 +762,15 @@ class PollingController extends Controller
             ], 404);
         }
 
+        $namaPaket = $paket->nama_destinasi ?? ('ID ' . $id);
+
         if (Partisipasi::where('id_paket', $id)->exists() || $paket->periodePolling()->exists()) {
             $paket->update(['hidden_from_library' => true]);
+
+            \App\Services\AdminActivityLogger::log(
+                'Hapus Riwayat Paket Wisata',
+                'Menyembunyikan riwayat paket wisata "' . $namaPaket . '" dari daftar pilihan.'
+            );
 
             return response()->json([
                 'success' => true,
@@ -773,6 +780,11 @@ class PollingController extends Controller
 
         $paket->galeri()->delete();
         $paket->delete();
+
+        \App\Services\AdminActivityLogger::log(
+            'Hapus Riwayat Paket Wisata',
+            'Menghapus permanen riwayat paket wisata "' . $namaPaket . '".'
+        );
 
         return response()->json([
             'success' => true,
