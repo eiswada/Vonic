@@ -352,7 +352,7 @@
             <div>
               <label class="block text-xs font-semibold text-black mb-1.5">Password saat ini</label>
               <div class="relative">
-                <input :type="showCurrentPw ? 'text' : 'password'" x-model="editForm.current_password"
+                <input :type="showCurrentPw ? 'text' : 'password'" name="current_password" x-model="editForm.current_password"
                        placeholder="••••"
                        class="h-11 w-full rounded-xl border border-grey-1 bg-white px-3.5 pr-10 text-xs text-black placeholder:text-grey-2 shadow-xs focus:border-primary-1 focus:outline-none">
                 <button type="button" @click="showCurrentPw = !showCurrentPw"
@@ -377,7 +377,8 @@
                     <x-solar-eye-linear x-show="showNewPw" class="h-4 w-4" />
                   </button>
                 </div>
-                <p class="mt-1.5 text-xs text-grey-2">Gunakan minimal 8 karakter.</p>
+                <p class="mt-1.5 text-xs text-grey-2">Gunakan minimal 8 karakter (huruf besar, huruf kecil, angka, dan karakter spesial).</p>
+                <x-rules model="editForm.password" />
               </div>
 
               <div>

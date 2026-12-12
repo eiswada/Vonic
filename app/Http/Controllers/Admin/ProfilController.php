@@ -134,27 +134,28 @@ class ProfilController extends Controller
             'nama'                  => 'required|string|max:150',
             'email'                 => 'required|email|ends_with:@mail.ugm.ac.id|unique:users,email|max:150',
             'unit_kerja'            => 'nullable|string|max:100',
-            'no_telp'               => 'nullable|string|max:30',
-            'password'              => ['required', 'string', 'min:8', 'confirmed'],
+            'no_telp'               => 'nullable|string|max:13',
+            'password'              => User::passwordRules(),
         ], [
             'nama.required'      => 'Nama lengkap admin baru wajib diisi.',
             'email.required'     => 'Email institusi UGM wajib diisi.',
             'email.ends_with'    => 'Email harus menggunakan domain resmi @mail.ugm.ac.id.',
             'email.unique'       => 'Email tersebut sudah terdaftar di sistem Vonic.',
             'password.required'  => 'Password akun baru wajib diisi.',
-            'password.min'       => 'Password minimal 8 karakter.',
+            'password.regex'     => User::PASSWORD_MESSAGE,
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
         User::create([
-            'nama'       => $request->nama,
-            'email'      => strtolower(trim($request->email)),
-            'unit_kerja' => $request->unit_kerja ?? 'Departemen TEDIV',
-            'no_telp'    => $request->no_telp ?? '-',
-            'role'       => 'admin',
-            'kategori'   => 'Tenaga Kependidikan',
-            'pekerjaan'  => 'Administrator Sistem Vonic',
-            'password'   => Hash::make($request->password),
+            'nama'                 => $request->nama,
+            'email'                => strtolower(trim($request->email)),
+            'unit_kerja'           => $request->unit_kerja ?? 'Departemen TEDIV',
+            'no_telp'              => $request->no_telp ?? '-',
+            'role'                 => 'admin',
+            'kategori'             => 'Tenaga Kependidikan',
+            'pekerjaan'            => 'Administrator Sistem Vonic',
+            'password'             => Hash::make($request->password),
+            'must_change_password' => true,
         ]);
 
         return redirect()->route('admin.profil')
