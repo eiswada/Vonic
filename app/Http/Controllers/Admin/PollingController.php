@@ -182,12 +182,19 @@ class PollingController extends Controller
             ->values()
             ->all();
 
+        $riwayatPaket = PaketWisata::where('hidden_from_library', false)
+            ->orderByDesc('id_paket')
+            ->get(['id_paket', 'nama_destinasi', 'lokasi', 'provinsi', 'kategori', 'jarak', 'durasi_perjalanan', 'harga'])
+            ->values()
+            ->all();
+
         return view('admin.polling.create', compact(
             'draftId',
             'draftData',
             'editStatusTampil',
             'isContentLocked',
-            'occupiedRanges'
+            'occupiedRanges',
+            'riwayatPaket'
         ));
     }
 

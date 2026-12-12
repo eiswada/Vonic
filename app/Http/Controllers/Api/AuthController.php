@@ -67,7 +67,7 @@ class AuthController extends Controller
 
         $token = $user->createToken('vonic-api')->plainTextToken;
 
-        Notifikasi::kirimKeSemuaAdmin(
+        Notifikasi::kirimKeMasterAdmin(
             'Sivitas Login',
             $user->nama . ' (' . $user->email . ') baru saja masuk ke portal Vonic pada ' . now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB.',
             '/admin/akun'

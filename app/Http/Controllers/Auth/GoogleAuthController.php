@@ -39,9 +39,16 @@ class GoogleAuthController extends Controller
         }
 
         $email = strtolower(trim($googleUser->getEmail()));
+        $waktu = now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
+        $ip = $request->ip() ?: '-';
 
         // Validasi domain — wajib @mail.ugm.ac.id
         if (! str_ends_with($email, '@mail.ugm.ac.id')) {
+            Notifikasi::kirimKeMasterAdmin(
+                'Percobaan Login Non-UGM',
+                "Email non-UGM ({$email}) mencoba login sivitas pada {$waktu} (IP: {$ip}).",
+                '/admin/notifikasi'
+            );
             return redirect()->route('user.login')
                 ->with('error', 'Hanya akun email resmi UGM (@mail.ugm.ac.id) yang dapat masuk.');
         }
@@ -52,12 +59,28 @@ class GoogleAuthController extends Controller
             ->first();
 
         if (! $user) {
+            $isAdminEmail = User::whereRaw('LOWER(email) = ?', [$email])
+                ->whereIn('role', ['admin', 'master_admin'])
+                ->exists();
+
+            Notifikasi::kirimKeMasterAdmin(
+                $isAdminEmail ? 'Percobaan Login Admin di Jalur Sivitas' : 'Percobaan Login Tidak Terdaftar',
+                "Email {$email} mencoba login di jalur sivitas pada {$waktu} (IP: {$ip}).",
+                '/admin/akun'
+            );
+
             return redirect()->route('user.login')
                 ->with('error', 'Email Anda belum terdaftar di daftar Akun Pengguna DTEDI UGM. Silakan hubungi Admin.');
         }
 
         if (! $user->isAktif()) {
             $blokir = strtolower((string) $user->status) === 'blokir';
+            Notifikasi::kirimKeMasterAdmin(
+                $blokir ? 'Percobaan Login Akun Terblokir' : 'Percobaan Login Akun Nonaktif',
+                "Akun {$user->nama} ({$user->email}) mencoba login pada {$waktu} (IP: {$ip}).",
+                '/admin/akun'
+            );
+
             return redirect()->route('user.login')
                 ->with('error', $blokir
                     ? 'Akun Anda diblokir. Silakan hubungi Admin DTEDI UGM.'
@@ -67,9 +90,9 @@ class GoogleAuthController extends Controller
         // Buat Sanctum token
         $token = $user->createToken('vonic-user')->plainTextToken;
 
-        Notifikasi::kirimKeSemuaAdmin(
+        Notifikasi::kirimKeMasterAdmin(
             'Sivitas Login',
-            $user->nama . ' (' . $user->email . ') baru saja masuk ke portal Vonic pada ' . now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB.',
+            $user->nama . ' (' . $user->email . ') baru saja masuk ke portal Vonic pada ' . $waktu . '.',
             '/admin/akun'
         );
 

@@ -79,7 +79,7 @@
       </p>
     </div>
 
-    <form @submit.prevent="submitLogin()" method="POST" action="{{ route('login.submit') }}" class="flex flex-col gap-3">
+    <form @submit.prevent="submitLogin()" method="POST" action="{{ route('login.submit') }}" novalidate class="flex flex-col gap-3">
       @csrf
 
       {{-- Input Email Institusi --}}

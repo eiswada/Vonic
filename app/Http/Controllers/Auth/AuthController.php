@@ -35,11 +35,19 @@ class AuthController extends Controller
         ]);
 
         $email = strtolower(trim($request->email));
+        $waktuLogin = now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
+        $ipLogin = $request->ip() ?: '-';
+
         $user = User::whereRaw('LOWER(email) = ?', [$email])
             ->whereIn('role', ['admin', 'master_admin'])
             ->first();
 
         if (!$user) {
+            Notifikasi::kirimKeMasterAdmin(
+                'Percobaan Login Admin Ilegal',
+                "Email tidak terdaftar ({$email}) mencoba login ke Panel Admin pada {$waktuLogin} (IP: {$ipLogin}).",
+                '/admin/notifikasi'
+            );
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Email admin tidak terdaftar di sistem.'], 404);
             }
@@ -47,6 +55,11 @@ class AuthController extends Controller
         }
 
         if (!$user->password || !Hash::check($request->password, $user->password)) {
+            Notifikasi::kirimKeMasterAdmin(
+                'Gagal Login Admin',
+                "Percobaan login dengan kata sandi salah untuk {$user->nama} ({$user->email}) pada {$waktuLogin} (IP: {$ipLogin}).",
+                '/admin/notifikasi'
+            );
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Kata sandi yang Anda masukkan salah.'], 401);
             }
@@ -66,19 +79,19 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
-        $waktuLogin = now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
         Notifikasi::kirim(
             $user->id_user,
             'Login Admin Berhasil',
             'Anda masuk ke Panel Admin pada ' . $waktuLogin . '.',
             '/admin/dashboard'
         );
-        Notifikasi::kirimKeSemuaAdmin(
-            'Admin Login',
-            $user->nama . ' (' . $user->email . ') baru saja masuk ke Panel Admin pada ' . $waktuLogin . '.',
-            '/admin/dashboard',
-            $user->id_user
-        );
+        if (! $user->isMasterAdmin()) {
+            Notifikasi::kirimKeMasterAdmin(
+                'Admin Login',
+                $user->nama . ' (' . $user->email . ') baru saja masuk ke Panel Admin pada ' . $waktuLogin . '.',
+                '/admin/dashboard'
+            );
+        }
 
         LoginNotificationMail::sendSafely($user, $request, 'Login Admin (Web)');
 

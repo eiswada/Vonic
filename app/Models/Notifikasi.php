@@ -63,4 +63,14 @@ class Notifikasi extends Model
             self::kirim($admin->id_user, $judul, $pesan, $link);
         }
     }
+
+    /**
+     * Kirim notifikasi khusus ke Master Admin.
+     */
+    public static function kirimKeMasterAdmin(string $judul, string $pesan, ?string $link = null): void
+    {
+        foreach (User::where('role', 'master_admin')->get(['id_user']) as $master) {
+            self::kirim($master->id_user, $judul, $pesan, $link);
+        }
+    }
 }

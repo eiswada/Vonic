@@ -22,7 +22,7 @@
 </head>
 
 <body class="flex min-h-screen flex-col bg-gray-50 font-sans text-black antialiased" x-data="{
-     activeView: '{{ request('view', 'identitas') }}'
+     activeView: '{{ ($errors->any() || session('warning')) ? 'edit_profil' : request('view', 'identitas') }}'
 }">
 
      <x-flash-message />
