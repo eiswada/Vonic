@@ -32,7 +32,7 @@ class AdminMiddleware
                 ->with('error', 'Akun Anda tidak aktif.');
         }
 
-        if ($user->must_change_password
+        if (($user->must_change_password || $request->session()->get('vonic_force_change_password'))
             && ! $request->routeIs('admin.profil', 'admin.profil.update', 'admin.notifikasi.data', 'logout')) {
             return redirect()->route('admin.profil')
                 ->with('warning', 'Demi keamanan, silakan ganti kata sandi Anda terlebih dahulu.');

@@ -30,6 +30,11 @@ class GoogleAuthController extends Controller
      */
     public function callback(Request $request)
     {
+        if ($request->has('error')) {
+            return redirect()->route('user.login')
+                ->with('error', 'Otorisasi Google dibatalkan. Silakan login kembali jika ingin melanjutkan.');
+        }
+
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {

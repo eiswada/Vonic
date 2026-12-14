@@ -94,4 +94,14 @@ class User extends Authenticatable
     {
         return [$required ? 'required' : 'nullable', 'string', 'confirmed', 'regex:' . self::PASSWORD_REGEX];
     }
+
+    public function deviceTrustCookieName(): string
+    {
+        return 'vonic_admin_device_' . $this->id_user;
+    }
+
+    public function deviceTrustSignature(): string
+    {
+        return hash_hmac('sha256', $this->id_user . '|' . $this->password, (string) config('app.key'));
+    }
 }

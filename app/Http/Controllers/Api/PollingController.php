@@ -259,6 +259,28 @@ class PollingController extends Controller
             ], 422);
         }
 
+        $paketMilikPeriode = $periode->paketWisata()
+            ->where('paket_wisata.id_paket', $request->id_paket)
+            ->exists();
+        if (! $paketMilikPeriode) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Paket wisata yang dipilih tidak termasuk dalam periode polling ini.',
+                'data' => null
+            ], 422);
+        }
+
+        $kaosMilikPeriode = $periode->desainKaos()
+            ->where('desain_kaos.id_kaos', $request->id_kaos)
+            ->exists();
+        if (! $kaosMilikPeriode) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Desain kaos yang dipilih tidak termasuk dalam periode polling ini.',
+                'data' => null
+            ], 422);
+        }
+
         $partisipasi = DB::transaction(function () use ($request, $id, $resolvedUkuran) {
             $sudahVote = \App\Models\Partisipasi::where('id_user', $request->user()->id_user)
                 ->where('id_periode', $id)

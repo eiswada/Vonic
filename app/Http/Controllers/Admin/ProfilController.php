@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -40,7 +41,11 @@ class ProfilController extends Controller
 
         // Ambil riwayat log aktivitas admin terintegrasi dari database
         if (\Illuminate\Support\Facades\Schema::hasTable('admin_activity_logs')) {
-            $all = \App\Models\AdminActivityLog::orderBy('id_log', 'desc')
+            $logQuery = \App\Models\AdminActivityLog::orderBy('id_log', 'desc');
+            if ($adminUser && ! $adminUser->isMasterAdmin()) {
+                $logQuery->where('id_user', $adminUser->id_user);
+            }
+            $all = $logQuery
                 ->get()
                 ->map(function ($log) {
                     return [
@@ -110,6 +115,7 @@ class ProfilController extends Controller
                 ]);
                 $adminUser->password = Hash::make($request->password);
                 $adminUser->must_change_password = false;
+                $request->session()->forget('vonic_force_change_password');
             }
             if ($request->input('remove_foto') === '1') {
                 $adminUser->foto = null;
@@ -124,6 +130,19 @@ class ProfilController extends Controller
                 }
             }
             $adminUser->save();
+
+            if ($request->filled('password')) {
+                Cookie::queue(Cookie::forever(
+                    $adminUser->deviceTrustCookieName(),
+                    $adminUser->deviceTrustSignature(),
+                    '/',
+                    null,
+                    $request->isSecure(),
+                    true,
+                    false,
+                    'Lax'
+                ));
+            }
 
             \App\Services\AdminActivityLogger::log(
                 'Perbarui Profil Admin',

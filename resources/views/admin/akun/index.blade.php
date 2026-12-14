@@ -119,11 +119,13 @@ function akunPage(existingEmails = [], existingPhones = []) {
       const f = e.target.files[0];
       if (!f) return;
       if (!/\.(csv|txt)$/i.test(f.name)) {
-        alert('Format file tidak valid. Gunakan berkas .CSV atau .TXT.');
+        window.dispatchEvent(new CustomEvent('vonic-toast', { detail: { type: 'error', message: 'Format file tidak valid. Gunakan berkas .CSV atau .TXT.' } }));
+        e.target.value = '';
         return;
       }
       if (f.size > 5 * 1024 * 1024) {
-        alert('Ukuran file maksimal 5 MB.');
+        window.dispatchEvent(new CustomEvent('vonic-toast', { detail: { type: 'error', message: 'Ukuran file maksimal 5 MB.' } }));
+        e.target.value = '';
         return;
       }
       this.importFile = f;

@@ -190,7 +190,7 @@
                                     x-text="profile.no_telp ?? '—'"></span>
                             </template>
                             <template x-if="editMode">
-                                <input type="tel" x-model="form.no_telp"
+                                <input type="tel" maxlength="13" x-model="form.no_telp"
                                     class="h-9 w-full rounded-lg border border-grey-1 px-3 text-xs sm:text-sm text-black outline-none focus:border-primary-1" />
                             </template>
                         </div>

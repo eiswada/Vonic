@@ -110,6 +110,12 @@ class AuthController extends Controller
             'nama'    => 'sometimes|required|string|max:255',
             'no_telp' => 'nullable|string|max:13',
             'foto'    => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'nama.max'      => 'Nama lengkap maksimal 255 karakter.',
+            'no_telp.max'   => 'Nomor telepon maksimal 13 karakter.',
+            'foto.mimes'    => 'Format foto harus JPG, PNG, atau WEBP.',
+            'foto.max'      => 'Ukuran foto maksimal 2 MB.',
         ]);
 
         // Email, pekerjaan, dan unit_kerja tidak dapat diubah oleh user

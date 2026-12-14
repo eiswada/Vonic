@@ -344,7 +344,11 @@
               <h2 class="text-base font-bold text-black">Ubah password</h2>
               <p class="mt-0.5 text-xs text-grey-2">Isi bagian ini hanya jika Anda ingin mengganti password.</p>
             </div>
-            <span class="text-xs text-grey-2">Opsional</span>
+            @if (Auth::user()?->must_change_password || session('vonic_force_change_password'))
+              <span class="text-xs font-semibold text-danger">Wajib</span>
+            @else
+              <span class="text-xs text-grey-2">Opsional</span>
+            @endif
           </div>
 
           <div class="mt-5 space-y-4">

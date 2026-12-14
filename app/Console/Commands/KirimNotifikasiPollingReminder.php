@@ -35,7 +35,7 @@ class KirimNotifikasiPollingReminder extends Command
                     $user->id_user,
                     'Polling Segera Berakhir!',
                     'Polling "' . $periode->nama_periode . '" akan berakhir besok. Pastikan kamu sudah memberikan suaramu!',
-                    '/voting/' . $periode->id_periode
+                    '/voting?periode=' . $periode->id_periode
                 );
             }
             $this->info("[H-1] Notifikasi dikirim untuk polling: {$periode->nama_periode}");
@@ -50,8 +50,8 @@ class KirimNotifikasiPollingReminder extends Command
             // Ubah status menjadi selesai otomatis
             $periode->update(['status' => 'selesai']);
 
-            // Notif ke semua user: lihat hasil
-            $users = User::where('role', 'user')->get();
+            // Notif ke semua user aktif: lihat hasil
+            $users = User::where('role', 'user')->where('status', 'aktif')->get();
             foreach ($users as $user) {
                 Notifikasi::kirim(
                     $user->id_user,

@@ -580,7 +580,7 @@ class PollingAktifController extends Controller
                     ->with('error', 'Polling sudah diumumkan atau tidak lagi berstatus aktif.');
             }
 
-            $users = \App\Models\User::where('role', 'user')->get();
+            $users = \App\Models\User::where('role', 'user')->where('status', 'aktif')->get();
             foreach ($users as $u) {
                 \App\Models\Notifikasi::kirim(
                     $u->id_user,
@@ -701,7 +701,7 @@ class PollingAktifController extends Controller
 
     public function exportKaos(Request $request)
     {
-        $periodeAktif = PeriodePolling::with(['partisipasi.user', 'partisipasi.ukuranKaos', 'partisipasi.detailUkuran.ukuranKaos'])
+        $periodeAktif = PeriodePolling::with(['partisipasi.user', 'partisipasi.desainKaos', 'partisipasi.ukuranKaos', 'partisipasi.detailUkuran.ukuranKaos'])
             ->where('status', 'aktif')
             ->orderByDesc('id_periode')
             ->first();
@@ -730,6 +730,7 @@ class PollingAktifController extends Controller
                 $noTelpRaw = trim((string) ($phoneByEmail[$emailKey] ?? $pt->user->no_telp ?? ''));
                 // Format ="..." agar Excel tidak mengubah nomor HP menjadi notasi ilmiah (8.95394E+11) dan tidak menghapus angka 0 di depan
                 $noTelpCsv = ($noTelpRaw !== '' && $noTelpRaw !== '-') ? '="' . $noTelpRaw . '"' : '-';
+                $namaDesain = $pt->desainKaos->nama_desain ?? '-';
                 $items = self::buildKaosItems($pt);
                 if (empty($items)) {
                     $rows[] = [
@@ -737,6 +738,7 @@ class PollingAktifController extends Controller
                         $pt->user->nama ?? 'Sivitas',
                         $pt->user->email ?? '-',
                         $noTelpCsv,
+                        $namaDesain,
                         '-',
                         0,
                     ];
@@ -747,6 +749,7 @@ class PollingAktifController extends Controller
                             $pt->user->nama ?? 'Sivitas',
                             $pt->user->email ?? '-',
                             $noTelpCsv,
+                            $namaDesain,
                             $item['size'],
                             $item['jumlah'],
                         ];
@@ -766,7 +769,7 @@ class PollingAktifController extends Controller
         $callback = function () use ($rows) {
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // UTF-8 BOM
-            fputcsv($handle, ['No', 'Nama', 'Email', 'No. Telp', 'Ukuran Kaos', 'Jumlah']);
+            fputcsv($handle, ['No', 'Nama', 'Email', 'No. Telp', 'Desain Kaos', 'Ukuran Kaos', 'Jumlah']);
             foreach ($rows as $row) {
                 fputcsv($handle, $row);
             }

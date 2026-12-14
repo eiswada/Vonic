@@ -643,7 +643,7 @@ class PollingController extends Controller
                     }
                 }
 
-                $paket = PaketWisata::create([
+                $paketPayload = [
                     'nama_destinasi'    => $w['name'] ?? 'Destinasi Wisata',
                     'kategori'          => !empty($w['label']) ? trim((string) $w['label']) : null,
                     'lokasi'            => $w['lokasi'] ?? 'Indonesia',
@@ -653,7 +653,16 @@ class PollingController extends Controller
                     'benefit'           => is_array($w['benefits'] ?? null) ? implode(', ', $w['benefits']) : ($w['benefits'] ?? '-'),
                     'harga'             => isset($w['biaya']) && $w['biaya'] !== '' ? min(100000000, max(0, (int) preg_replace('/\D/', '', (string) $w['biaya']))) : 0,
                     'foto'              => $fotoMain,
-                ]);
+                ];
+
+                $existingPaketId = !empty($w['existing_id']) ? (int) $w['existing_id'] : null;
+                $paket = $existingPaketId ? PaketWisata::find($existingPaketId) : null;
+                if ($paket) {
+                    $paket->update($paketPayload);
+                    $paket->galeri()->delete();
+                } else {
+                    $paket = PaketWisata::create($paketPayload);
+                }
 
                 foreach ($fotoPaths as $path) {
                     GaleriPaketWisata::create([
@@ -685,10 +694,19 @@ class PollingController extends Controller
                 }
                 $fotoMain = count($fotoPaths) > 0 ? $fotoPaths[0] : null;
 
-                $kaos = DesainKaos::create([
+                $kaosPayload = [
                     'nama_desain' => $k['name'] ?? 'Desain Kaos',
                     'foto'        => $fotoMain,
-                ]);
+                ];
+
+                $existingKaosId = !empty($k['existing_id']) ? (int) $k['existing_id'] : null;
+                $kaos = $existingKaosId ? DesainKaos::find($existingKaosId) : null;
+                if ($kaos) {
+                    $kaos->update($kaosPayload);
+                    $kaos->galeri()->delete();
+                } else {
+                    $kaos = DesainKaos::create($kaosPayload);
+                }
 
                 foreach ($fotoPaths as $path) {
                     GaleriDesainKaos::create([
@@ -717,7 +735,7 @@ class PollingController extends Controller
                 ($isActiveNow ? 'Mempublikasikan polling aktif "' : 'Menjadwalkan polling "') . $periode->nama_periode . '" (' . date('d/m/Y', strtotime($periode->tanggal_mulai)) . ' - ' . date('d/m/Y', strtotime($periode->tanggal_selesai)) . ').'
             );
 
-            $users = \App\Models\User::where('role', 'user')->get();
+            $users = \App\Models\User::where('role', 'user')->where('status', 'aktif')->get();
             foreach ($users as $u) {
                 \App\Models\Notifikasi::kirim(
                     $u->id_user,

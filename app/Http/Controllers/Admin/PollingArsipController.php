@@ -246,7 +246,7 @@ class PollingArsipController extends Controller
                 'Mempublikasikan draft polling "' . $poll->nama_periode . '" menjadi aktif.'
             );
 
-            $users = \App\Models\User::where('role', 'user')->get();
+            $users = \App\Models\User::where('role', 'user')->where('status', 'aktif')->get();
             foreach ($users as $u) {
                 \App\Models\Notifikasi::kirim(
                     $u->id_user,

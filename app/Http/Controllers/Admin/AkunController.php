@@ -151,7 +151,7 @@ class AkunController extends Controller
             'email.unique'    => 'Email ini sudah terdaftar di sistem.',
             'unit.required'   => 'Unit kerja wajib dipilih.',
             'unit.in'         => 'Unit kerja yang dipilih tidak sesuai dengan kategori pekerjaan.',
-            'phone.regex'     => 'Nomor telepon hanya boleh berisi angka.',
+            'phone.regex'     => 'Nomor telepon harus 8-13 digit angka.',
             'phone.unique'    => 'Nomor telepon ini sudah terdaftar di sistem.',
             'foto.image'      => 'File foto harus berupa gambar.',
             'foto.max'        => 'Ukuran foto maksimal 2 MB.',
@@ -228,7 +228,7 @@ class AkunController extends Controller
             'email.ends_with' => 'Email sivitas wajib menggunakan domain @mail.ugm.ac.id.',
             'email.unique'    => 'Email ini sudah terdaftar pada akun lain.',
             'unit.required'   => 'Unit kerja wajib dipilih.',
-            'phone.regex'     => 'Nomor telepon hanya boleh berisi angka.',
+            'phone.regex'     => 'Nomor telepon harus 8-13 digit angka.',
             'phone.unique'    => 'Nomor telepon ini sudah terdaftar pada akun lain.',
         ]);
 

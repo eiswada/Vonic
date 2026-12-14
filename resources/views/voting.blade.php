@@ -173,7 +173,7 @@
                 <div class="space-y-2">
                     <h2 class="text-xl font-bold tracking-tight text-primary-1">Anda Sudah Memilih</h2>
                     <p class="mx-auto max-w-md text-xs text-grey-deep leading-relaxed">
-                        Anda telah tercatat memberikan suara pada periode polling ini. Setiap pemilih hanya dapat berpartisipasi 1 kali.
+                        Anda sudah melakukan voting pada periode ini. Setiap pemilih hanya dapat berpartisipasi 1 kali.
                     </p>
                 </div>
                 <div class="flex justify-center gap-3 pt-2">
@@ -956,11 +956,10 @@ function votingApp() {
 
         async init() {
             const token = localStorage.getItem('vonic_token');
-            // Guard dinonaktifkan sementara untuk preview tampilan
-            // if (!token) {
-            //     window.location.href = '{{ route('login') }}';
-            //     return;
-            // }
+            if (!token) {
+                window.location.href = '{{ route('login') }}';
+                return;
+            }
 
             this.loading = true;
             this.loadError = '';
@@ -1009,6 +1008,10 @@ function votingApp() {
                 if (!res.ok) throw { status: res.status };
                 const json = await res.json();
                 const data = json.data;
+                if (data?.sudah_memilih) {
+                    this.sudahVote = true;
+                    return;
+                }
                 const periode = data?.periode;
 
                 if (!periode) {

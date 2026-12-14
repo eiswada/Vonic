@@ -8,6 +8,7 @@ use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 
@@ -78,6 +79,16 @@ class AuthController extends Controller
 
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        $trustedDevice = hash_equals(
+            $user->deviceTrustSignature(),
+            (string) $request->cookie($user->deviceTrustCookieName(), '')
+        );
+        if (! $trustedDevice || $user->must_change_password) {
+            $request->session()->put('vonic_force_change_password', true);
+        } else {
+            $request->session()->forget('vonic_force_change_password');
+        }
 
         Notifikasi::kirim(
             $user->id_user,
@@ -200,6 +211,18 @@ class AuthController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            $request->session()->forget('vonic_force_change_password');
+            Cookie::queue(Cookie::forever(
+                $user->deviceTrustCookieName(),
+                $user->deviceTrustSignature(),
+                '/',
+                null,
+                $request->isSecure(),
+                true,
+                false,
+                'Lax'
+            ));
+
             return redirect()->route('admin.login')
                 ->with('success', 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.');
         }

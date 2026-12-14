@@ -114,7 +114,7 @@
           <div class="ml-3 flex items-center truncate text-sm font-medium">
             <span>Polling</span>
 
-            <span x-show="activeSubLabel" x-cloak class="ml-1 font-semibold" x-text="'\\ ' + activeSubLabel"></span>
+            <span x-show="activeSubLabel" x-cloak class="ml-1 font-semibold" x-text="activeSubLabel ? ('\\ ' + activeSubLabel) : ''"></span>
             <span x-show="!activeSubLabel && isHovered" x-cloak
                   class="ml-1 transition-opacity duration-150"
                   :class="isPolling ? 'text-white/60' : 'text-gray-400'">

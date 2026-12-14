@@ -5,27 +5,31 @@
 @section('content')
 @php
   $field = 'h-10 w-full rounded-xl border border-grey-1 bg-white px-3.5 text-xs text-black placeholder:text-grey-2 shadow-xs focus:border-primary-1 focus:outline-none';
+  $hasErrors = $errors->any();
+  $oldMode = $hasErrors ? old('_form_mode', 'add') : null;
 @endphp
 
 <script>
 function kelolaAdminPage(admins) {
+  const hasErrors = @js($hasErrors);
+  const oldMode = @js($oldMode);
   return {
     admins: admins || [],
-    modalMode: null, // 'add' | 'edit' | 'delete'
+    modalMode: hasErrors ? oldMode : null, // 'add' | 'edit' | 'delete'
     showAddPass: false,
     showAddConfirm: false,
     showEditPass: false,
     showEditConfirm: false,
     addData: {
-      nama: '',
-      email: '',
+      nama: hasErrors && oldMode === 'add' ? @js(old('nama', '')) : '',
+      email: hasErrors && oldMode === 'add' ? @js(old('email', '')) : '',
       password: '',
       password_confirmation: ''
     },
     editData: {
-      id: '',
-      nama: '',
-      email: '',
+      id: hasErrors && oldMode === 'edit' ? @js(old('_edit_id', '')) : '',
+      nama: hasErrors && oldMode === 'edit' ? @js(old('nama', '')) : '',
+      email: hasErrors && oldMode === 'edit' ? @js(old('email', '')) : '',
       password: '',
       password_confirmation: ''
     },
@@ -187,6 +191,7 @@ function kelolaAdminPage(admins) {
       <template x-if="modalMode === 'add'">
         <form method="POST" action="{{ route('admin.kelola-admin.store') }}" class="space-y-4">
           @csrf
+          <input type="hidden" name="_form_mode" value="add">
           <div class="flex items-center justify-between border-b border-grey-1 pb-3">
             <div>
               <h3 class="text-base font-bold text-black">Tambah Akun Admin</h3>
@@ -241,6 +246,8 @@ function kelolaAdminPage(admins) {
         <form method="POST" :action="'/admin/kelola-admin/' + editData.id" class="space-y-4">
           @csrf
           @method('PUT')
+          <input type="hidden" name="_form_mode" value="edit">
+          <input type="hidden" name="_edit_id" :value="editData.id">
           <div class="flex items-center justify-between border-b border-grey-1 pb-3">
             <div>
               <h3 class="text-base font-bold text-black">Edit Akun Admin</h3>
