@@ -204,9 +204,19 @@ class PollingController extends Controller
     {
         $authUser = auth('sanctum')->user() ?? $request->user();
         if ($authUser && ! $authUser->isAktif()) {
+            $blokir = strtolower((string) $authUser->status) === 'blokir';
+            $waktu = now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
+            Notifikasi::kirimKeMasterAdmin(
+                $blokir ? 'Percobaan Voting Akun Terblokir' : 'Percobaan Voting Akun Nonaktif',
+                "Akun {$authUser->nama} ({$authUser->email}) mencoba mengirim suara pada {$waktu} (IP: {$request->ip()}).",
+                '/admin/akun'
+            );
+
             return response()->json([
                 'success' => false,
-                'message' => 'Akun Anda tidak aktif atau diblokir sehingga tidak dapat memberikan suara.',
+                'message' => $blokir
+                    ? 'Akun Anda diblokir sehingga tidak dapat memberikan suara.'
+                    : 'Akun Anda sedang dinonaktifkan sehingga tidak dapat memberikan suara.',
                 'data' => null
             ], 403);
         }

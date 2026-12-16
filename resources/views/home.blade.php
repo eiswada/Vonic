@@ -8,6 +8,7 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
     return {
         loading: false,
         loadingRiwayat: false,
+        checkingVote: false,
         pollingAktif: initialPollingAktif,
         sudahVote: false,
         countdown: '--:--:--',
@@ -175,7 +176,50 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
                 ? { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
                 : { 'Accept': 'application/json' };
 
-            await this.syncPollingState();
+            // Cek cache lokal instan jika user baru saja selesai voting di perangkat ini
+            if (token && this.pollingAktif) {
+                try {
+                    const u = JSON.parse(localStorage.getItem('vonic_user') || '{}');
+                    const votedKey = 'vonic_voted_' + (u.id_user || 'u') + '_' + this.pollingAktif.id_periode;
+                    if (localStorage.getItem(votedKey) === '1') {
+                        this.sudahVote = true;
+                    }
+                } catch (e) {}
+            }
+
+            this.checkingVote = Boolean(token && this.pollingAktif && !this.sudahVote);
+
+            const cekSudahVote = async () => {
+                if (!token) return;
+                try {
+                    const riwRes = await fetch('/api/riwayat-voting', { headers, cache: 'no-store' });
+                    if (riwRes.ok && this.pollingAktif) {
+                        const riwJson = await riwRes.json();
+                        const riwayat = riwJson.data ?? [];
+                        this.sudahVote = riwayat.some(r => String(r.id_periode) === String(this.pollingAktif.id_periode));
+                        try {
+                            const u = JSON.parse(localStorage.getItem('vonic_user') || '{}');
+                            const votedKey = 'vonic_voted_' + (u.id_user || 'u') + '_' + this.pollingAktif.id_periode;
+                            if (this.sudahVote) localStorage.setItem(votedKey, '1');
+                            else localStorage.removeItem(votedKey);
+                        } catch (e) {}
+                    }
+                } catch (e) {
+                } finally {
+                    this.checkingVote = false;
+                }
+            };
+
+            // Jalankan sync polling dan cek riwayat vote secara paralel agar tidak menunggu berurutan
+            await Promise.all([
+                this.syncPollingState(),
+                cekSudahVote(),
+            ]);
+
+            // Jika sebelumnya belum ada pollingAktif saat SSR tapi muncul dari sync, pastikan status vote ikut tercek
+            if (token && this.pollingAktif && !this.sudahVote) {
+                await cekSudahVote();
+            }
 
             setInterval(() => {
                 if (!document.hidden) this.syncPollingState();
@@ -184,17 +228,6 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
                 if (!document.hidden) this.syncPollingState();
             });
 
-            // Cek apakah sudah vote (hanya kalau ada token)
-            if (token && this.pollingAktif) {
-                try {
-                    const riwRes = await fetch('/api/riwayat-voting', { headers });
-                    if (riwRes.ok) {
-                        const riwJson = await riwRes.json();
-                        const riwayat = riwJson.data ?? [];
-                        this.sudahVote = riwayat.some(r => String(r.id_periode) === String(this.pollingAktif.id_periode));
-                    }
-                } catch(e) {}
-            }
             this.loading = false;
             this.loadingRiwayat = false;
         },
@@ -316,8 +349,13 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
                              class="rounded-xl bg-success-soft p-3.5 text-xs font-medium leading-relaxed text-black">
                             Suara Anda telah tersimpan. Terima kasih telah berpartisipasi dalam polling ini.
                         </div>
+                        <!-- Kondisi C0: Sedang memeriksa status suara -->
+                        <div x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !sudahVote && checkingVote" x-cloak
+                             class="rounded-xl bg-gray-100 p-3.5 text-xs font-medium leading-relaxed text-grey-deep">
+                            Memeriksa status partisipasi Anda...
+                        </div>
                         <!-- Kondisi C: Aktif & Belum Vote -->
-                        <div x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !sudahVote"
+                        <div x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !sudahVote && !checkingVote" x-cloak
                              class="rounded-xl bg-danger p-3.5 text-xs font-medium leading-relaxed text-white">
                             Anda belum mengikuti polling ini. Segera tekan tombol "Ikuti Voting" untuk memberikan suara Anda.
                         </div>
@@ -387,8 +425,15 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
                                 <span>Anda sudah memberikan suara</span>
                             </div>
 
+                            <!-- Kondisi C0: Sedang memeriksa status suara -->
+                            <button type="button" disabled
+                                    x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !isPollingBelumDimulai() && !sudahVote && checkingVote" x-cloak
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-gray-200 px-8 py-3.5 text-sm font-semibold text-grey-deep cursor-wait">
+                                <span>Memeriksa status voting...</span>
+                            </button>
+
                             <!-- Kondisi C: Aktif & Belum Vote -->
-                            <a x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !isPollingBelumDimulai() && !sudahVote"
+                            <a x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !isPollingBelumDimulai() && !sudahVote && !checkingVote" x-cloak
                                :href="'{{ route('voting') }}?periode=' + (pollingAktif ? pollingAktif.id_periode : '')"
                                data-turbo="false"
                                class="btn-gradient w-full px-8 py-3.5 text-sm">

@@ -75,7 +75,7 @@ function kelolaAdminPage(admins) {
 
     <button type="button"
             @click="openAddModal()"
-            class="btn-primary h-10 px-4 text-xs font-semibold shrink-0">
+            class="btn-gradient h-11 px-5 text-sm shrink-0">
       <x-solar-user-plus-linear class="h-4 w-4" />
       <span>Tambah Admin Baru</span>
     </button>

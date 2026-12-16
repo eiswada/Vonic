@@ -27,7 +27,7 @@
             
             <!-- Step 1: Peserta -->
             <button type="button"
-                    @click="if(step > 1) step = 1"
+                    @click="if(step > 1 && !sudahVote && step < 5) step = 1"
                     :class="step === 1 ? 'bg-secondary-1 text-white font-bold' : (step > 1 ? 'bg-primary-1/40 hover:bg-white/10 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-12 w-full items-center justify-between rounded-xl px-4 text-xs transition-all cursor-pointer">
                 <span class="flex items-center gap-2">
@@ -41,7 +41,7 @@
 
             <!-- Step 2: Paket Wisata -->
             <button type="button"
-                    @click="if(step > 2) step = 2"
+                    @click="if(step > 2 && !sudahVote && step < 5) step = 2"
                     :class="step === 2 ? 'bg-secondary-1 text-white font-bold' : (step > 2 ? 'bg-primary-1/40 hover:bg-white/10 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-12 w-full items-center justify-between rounded-xl px-4 text-xs transition-all cursor-pointer">
                 <span class="flex items-center gap-2">
@@ -55,7 +55,7 @@
 
             <!-- Step 3: Kaos -->
             <button type="button"
-                    @click="if(step > 3) step = 3"
+                    @click="if(step > 3 && !sudahVote && step < 5) step = 3"
                     :class="step === 3 ? 'bg-secondary-1 text-white font-bold' : (step > 3 ? 'bg-primary-1/40 hover:bg-white/10 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-12 w-full items-center justify-between rounded-xl px-4 text-xs transition-all cursor-pointer">
                 <span class="flex items-center gap-2">
@@ -69,9 +69,14 @@
 
             <!-- Step 4: Hasil Akhir -->
             <button type="button"
-                    :class="step === 4 ? 'bg-secondary-1 text-white font-bold' : 'bg-white text-black font-semibold'"
+                    :class="step === 4 ? 'bg-secondary-1 text-white font-bold' : (step > 4 ? 'bg-primary-1/40 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-12 w-full items-center justify-between rounded-xl px-4 text-xs transition-all">
-                <span>Hasil akhir</span>
+                <span class="flex items-center gap-2">
+                    <template x-if="step > 4">
+                        <x-solar-check-circle-bold class="h-4 w-4 text-white" />
+                    </template>
+                    <span>Hasil akhir</span>
+                </span>
                 <span class="text-[11px] opacity-75">4/4</span>
             </button>
 
@@ -104,28 +109,28 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl bg-primary-1 p-2.5 shadow-sm text-white">
             <button type="button"
-                    @click="if(step > 1) step = 1"
+                    @click="if(step > 1 && !sudahVote && step < 5) step = 1"
                     :class="step === 1 ? 'bg-secondary-1 text-white font-bold' : (step > 1 ? 'bg-primary-1/40 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-10 items-center justify-between rounded-xl px-3 text-xs transition-all cursor-pointer">
                 <span>1. Peserta</span>
                 <span class="text-[10px] opacity-75">1/4</span>
             </button>
             <button type="button"
-                    @click="if(step > 2) step = 2"
+                    @click="if(step > 2 && !sudahVote && step < 5) step = 2"
                     :class="step === 2 ? 'bg-secondary-1 text-white font-bold' : (step > 2 ? 'bg-primary-1/40 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-10 items-center justify-between rounded-xl px-3 text-xs transition-all cursor-pointer">
                 <span>2. Wisata</span>
                 <span class="text-[10px] opacity-75">2/4</span>
             </button>
             <button type="button"
-                    @click="if(step > 3) step = 3"
+                    @click="if(step > 3 && !sudahVote && step < 5) step = 3"
                     :class="step === 3 ? 'bg-secondary-1 text-white font-bold' : (step > 3 ? 'bg-primary-1/40 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-10 items-center justify-between rounded-xl px-3 text-xs transition-all cursor-pointer">
                 <span>3. Kaos</span>
                 <span class="text-[10px] opacity-75">3/4</span>
             </button>
             <button type="button"
-                    :class="step === 4 ? 'bg-secondary-1 text-white font-bold' : 'bg-white text-black font-semibold'"
+                    :class="step === 4 ? 'bg-secondary-1 text-white font-bold' : (step > 4 ? 'bg-primary-1/40 text-white font-medium' : 'bg-white text-black font-semibold')"
                     class="flex h-10 items-center justify-between rounded-xl px-3 text-xs transition-all">
                 <span>4. Hasil</span>
                 <span class="text-[10px] opacity-75">4/4</span>
@@ -996,6 +1001,7 @@ function votingApp() {
                             const riwayat = riwJson.data ?? [];
                             if (riwayat.some(r => String(r.id_periode) === String(pid))) {
                                 this.sudahVote = true;
+                                this.step = 5;
                                 return;
                             }
                         }
@@ -1010,6 +1016,7 @@ function votingApp() {
                 const data = json.data;
                 if (data?.sudah_memilih) {
                     this.sudahVote = true;
+                    this.step = 5;
                     return;
                 }
                 const periode = data?.periode;
@@ -1286,6 +1293,10 @@ function votingApp() {
                 if (!res.ok) {
                     throw { status: res.status, data: resData };
                 }
+                try {
+                    const u = JSON.parse(localStorage.getItem('vonic_user') || '{}');
+                    localStorage.setItem('vonic_voted_' + (u.id_user || 'u') + '_' + this.periodeId, '1');
+                } catch (e) {}
                 this.step = 5;
             } catch(err) {
                 if (err instanceof TypeError) {
