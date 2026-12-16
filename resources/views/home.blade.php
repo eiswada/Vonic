@@ -390,6 +390,7 @@ function berandaApp(initialPollingAktif, initialRiwayatList) {
                             <!-- Kondisi C: Aktif & Belum Vote -->
                             <a x-show="countdown !== 'Selesai' && pollingAktif.status === 'aktif' && !isPollingBelumDimulai() && !sudahVote"
                                :href="'{{ route('voting') }}?periode=' + (pollingAktif ? pollingAktif.id_periode : '')"
+                               data-turbo="false"
                                class="btn-gradient w-full px-8 py-3.5 text-sm">
                                 <x-solar-arrow-right-linear class="h-4 w-4" />
                                 <span>Ikuti Voting</span>
