@@ -25,7 +25,7 @@ class MasterAdminMiddleware
             }
 
             return redirect()->route('admin.dashboard')
-                ->with('warning', 'Menu Kelola Admin hanya dapat diakses oleh Master Admin.');
+                ->with('warning', 'Akses ditolak. Halaman ini khusus Master Admin.');
         }
 
         return $next($request);

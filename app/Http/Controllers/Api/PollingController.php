@@ -52,6 +52,7 @@ class PollingController extends Controller
             'desainKaos.galeri',
             'partisipasi:id_periode,id_paket,id_kaos',
         ])
+            ->where('status', '!=', 'draft')
             ->orderBy('tanggal_mulai', 'desc')
             ->get()
             ->map(fn (PeriodePolling $p) => $this->sanitizePeriodeForPublic($p));
@@ -60,6 +61,46 @@ class PollingController extends Controller
             'success' => true,
             'message' => 'Data periode polling berhasil diambil.',
             'data' => $periode
+        ]);
+    }
+
+    public function aktif(Request $request)
+    {
+        $periode = PeriodePolling::with([
+            'paketWisata.galeri',
+            'desainKaos.galeri',
+            'partisipasi:id_periode,id_paket,id_kaos',
+        ])
+            ->where('status', 'aktif')
+            ->orderBy('tanggal_mulai', 'desc')
+            ->get()
+            ->first(fn (PeriodePolling $p) => $p->isStarted() && !$p->hasEnded());
+
+        if (!$periode) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak ada periode polling yang sedang aktif.',
+                'data' => null
+            ], 404);
+        }
+
+        $this->sanitizePeriodeForPublic($periode);
+
+        $user = auth('sanctum')->user() ?? $request->user();
+        $sudahMemilih = false;
+        if ($user) {
+            $sudahMemilih = \App\Models\Partisipasi::where('id_user', $user->id_user)
+                ->where('id_periode', $periode->id_periode)
+                ->exists();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Periode polling aktif berhasil diambil.',
+            'data' => [
+                'periode' => $periode,
+                'sudah_memilih' => $sudahMemilih,
+            ]
         ]);
     }
 

@@ -35,15 +35,16 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 // Route publik
 Route::get('/polling', [PollingController::class, 'index']);
-Route::get('/polling/{id}/pilihan', [PollingController::class, 'pilihan']);
-Route::get('/polling/{id}/hasil', [PollingController::class, 'hasil']);
-Route::get('/polling/{id}', [PollingController::class, 'show']);
+Route::get('/polling/aktif', [PollingController::class, 'aktif']);
+Route::get('/polling/{id}/pilihan', [PollingController::class, 'pilihan'])->whereNumber('id');
+Route::get('/polling/{id}/hasil', [PollingController::class, 'hasil'])->whereNumber('id');
+Route::get('/polling/{id}', [PollingController::class, 'show'])->whereNumber('id');
 
 // Route yang membutuhkan autentikasi
 Route::middleware(['auth:sanctum', \App\Http\Middleware\EnsureUserAktif::class])->group(function () {
 
     // User
-    Route::post('/polling/{id}/vote', [PollingController::class, 'vote']);
+    Route::post('/polling/{id}/vote', [PollingController::class, 'vote'])->whereNumber('id');
     Route::get('/riwayat-voting', [PollingController::class, 'riwayat']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::post('/profile', [AuthController::class, 'updateProfile']);

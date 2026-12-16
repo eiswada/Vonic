@@ -108,12 +108,12 @@ class AuthController extends Controller
 
         $request->validate([
             'nama'    => 'sometimes|required|string|max:255',
-            'no_telp' => 'nullable|string|max:13',
+            'no_telp' => 'nullable|string|regex:/^[0-9]{10,13}$/',
             'foto'    => 'nullable|file|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nama.required' => 'Nama lengkap wajib diisi.',
             'nama.max'      => 'Nama lengkap maksimal 255 karakter.',
-            'no_telp.max'   => 'Nomor telepon maksimal 13 karakter.',
+            'no_telp.regex' => 'Nomor telepon harus berupa 10–13 digit angka.',
             'foto.mimes'    => 'Format foto harus JPG, PNG, atau WEBP.',
             'foto.max'      => 'Ukuran foto maksimal 2 MB.',
         ]);

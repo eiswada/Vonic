@@ -86,6 +86,10 @@ Route::get('/voting', function () {
     return view('voting');
 })->name('voting');
 
+Route::get('/voting/{id}', function ($id) {
+    return redirect()->route('voting', ['periode' => $id]);
+})->whereNumber('id')->name('voting.periode');
+
 Route::get('/profile', function () {
     return view('profile');
 })->name('profile');

@@ -190,7 +190,8 @@
                                     x-text="profile.no_telp ?? '—'"></span>
                             </template>
                             <template x-if="editMode">
-                                <input type="tel" maxlength="13" x-model="form.no_telp"
+                                <input type="tel" minlength="10" maxlength="13" inputmode="numeric" x-model="form.no_telp"
+                                    @input="form.no_telp = (form.no_telp || '').replace(/[^0-9]/g, '').slice(0, 13)"
                                     class="h-9 w-full rounded-lg border border-grey-1 px-3 text-xs sm:text-sm text-black outline-none focus:border-primary-1" />
                             </template>
                         </div>
