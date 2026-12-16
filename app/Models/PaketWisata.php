@@ -22,7 +22,6 @@ class PaketWisata extends Model
         'benefit',
         'harga',
         'foto',
-        'total_kunjungan',
         'hidden_from_library',
     ];
 
