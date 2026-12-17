@@ -72,7 +72,7 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <a href="{{ url()->previous() === url()->current() ? route('admin.dashboard') : url()->previous() }}"
+        <a href="{{ route('admin.dashboard') }}"
            class="btn-secondary h-10 px-4 text-xs font-semibold">
           <x-solar-arrow-left-linear class="h-4 w-4" />
           <span>Kembali</span>
@@ -246,7 +246,7 @@
 
         {{-- Footer Paginasi Log Menggunakan Komponen Reusable --}}
         <div class="mt-6 border-t border-gray-100 pt-4">
-          <x-table-pagination :paginator="$logs" paramName="page" />
+          <x-table-pagination :paginator="$logs" paramName="per_page" />
         </div>
 
       </div>
