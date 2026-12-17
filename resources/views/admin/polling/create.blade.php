@@ -80,27 +80,6 @@
       },
 
       fileError: '',
-      riwayatPaket: @js($riwayatPaket ?? []),
-      async hapusRiwayatPaket(id) {
-        try {
-          const res = await fetch('/admin/paket-wisata/' + id, {
-            method: 'DELETE',
-            headers: {
-              'Accept': 'application/json',
-              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-            }
-          });
-          const data = await res.json();
-          if (res.ok && data.success) {
-            this.riwayatPaket = this.riwayatPaket.filter(p => String(p.id_paket) !== String(id));
-            window.dispatchEvent(new CustomEvent('vonic-toast', { detail: { type: 'success', message: data.message || 'Riwayat paket wisata berhasil dihapus dari daftar pilihan.' } }));
-          } else {
-            window.dispatchEvent(new CustomEvent('vonic-toast', { detail: { type: 'error', message: data.message || 'Gagal menghapus riwayat paket wisata.' } }));
-          }
-        } catch (e) {
-          window.dispatchEvent(new CustomEvent('vonic-toast', { detail: { type: 'error', message: 'Terjadi kesalahan jaringan.' } }));
-        }
-      },
 
       // Kondisi Awal Bersih & Netral (atau terisi dari Draft jika sedang edit draft)
       form: @if(!empty($draftData)) @js($draftData) @else {
@@ -1077,31 +1056,6 @@
                         placeholder="Informasi tambahan mengenai destinasi, fasilitas, atau ketentuan perjalanan (maks. 250 karakter)..."></textarea>
             </div>
           </div>
-
-          {{-- Riwayat Paket Wisata (Tersimpan) --}}
-          <template x-if="!isContentLocked && riwayatPaket.length > 0">
-            <div class="mt-6 border-t border-grey-1 pt-4">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-bold text-black">Riwayat Paket Wisata Tersimpan</span>
-                <span class="text-[11px] text-grey-2" x-text="riwayatPaket.length + ' paket'"></span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-                <template x-for="rp in riwayatPaket" :key="rp.id_paket">
-                  <div class="flex items-center justify-between gap-2 rounded-lg border border-grey-1 bg-gray-50/70 px-3 py-2 text-xs">
-                    <div class="min-w-0">
-                      <p class="font-semibold text-black truncate" x-text="rp.nama_destinasi"></p>
-                      <p class="text-[11px] text-grey-2 truncate" x-text="[rp.kategori, rp.provinsi].filter(Boolean).join(' • ')"></p>
-                    </div>
-                    <button type="button"
-                            @click="hapusRiwayatPaket(rp.id_paket)"
-                            class="shrink-0 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-danger hover:bg-red-100 transition-colors cursor-pointer">
-                      Hapus
-                    </button>
-                  </div>
-                </template>
-              </div>
-            </div>
-          </template>
 
           {{-- Daftar Opsi Tempat Wisata --}}
           <div class="mt-6 border-t border-grey-1 pt-5 space-y-4">
