@@ -552,7 +552,7 @@ class PollingController extends Controller
             }
             $chartImagePath = $data['kaos']['chart_image'] ?? null;
             if ($request->hasFile('kaos_chart_image')) {
-                $chartImagePath = $request->file('kaos_chart_image')->store('polling/kaos', 'public');
+                $chartImagePath = \App\Services\MediaStorage::storeUploadedFile($request->file('kaos_chart_image'), 'polling/kaos');
             }
 
             $configuredSizes = array_values(array_filter(array_map(
@@ -621,7 +621,7 @@ class PollingController extends Controller
                 for ($f = 0; $f < 3; $f++) {
                     $key = 'wisata_image_' . ($w['uid'] ?? '') . '_' . $f;
                     if ($request->hasFile($key)) {
-                        $fotoPaths[] = $request->file($key)->store('polling/wisata', 'public');
+                        $fotoPaths[] = \App\Services\MediaStorage::storeUploadedFile($request->file($key), 'polling/wisata');
                     } elseif (!empty($existingPhotos[$f])) {
                         $fotoPaths[] = $existingPhotos[$f];
                     }
@@ -681,13 +681,13 @@ class PollingController extends Controller
                 for ($f = 0; $f < 3; $f++) {
                     $key = 'kaos_image_' . ($k['uid'] ?? '') . '_' . $f;
                     if ($request->hasFile($key)) {
-                        $fotoPaths[] = $request->file($key)->store('polling/kaos', 'public');
+                        $fotoPaths[] = \App\Services\MediaStorage::storeUploadedFile($request->file($key), 'polling/kaos');
                     } elseif (!empty($existingPhotos[$f])) {
                         $fotoPaths[] = $existingPhotos[$f];
                     }
                 }
                 if (empty($fotoPaths) && $request->hasFile('kaos_image_' . ($k['uid'] ?? ''))) {
-                    $fotoPaths[] = $request->file('kaos_image_' . $k['uid'])->store('polling/kaos', 'public');
+                    $fotoPaths[] = \App\Services\MediaStorage::storeUploadedFile($request->file('kaos_image_' . $k['uid']), 'polling/kaos');
                 }
                 if (empty($fotoPaths) && !empty($k['existing_foto'])) {
                     $fotoPaths[] = $k['existing_foto'];

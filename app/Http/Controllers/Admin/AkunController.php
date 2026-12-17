@@ -159,7 +159,7 @@ class AkunController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('profiles', 'public');
+            $fotoPath = \App\Services\MediaStorage::storeUploadedFile($request->file('foto'), 'profiles');
         }
 
         User::create([

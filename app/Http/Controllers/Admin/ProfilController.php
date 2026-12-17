@@ -118,14 +118,17 @@ class ProfilController extends Controller
                 $request->session()->forget('vonic_force_change_password');
             }
             if ($request->input('remove_foto') === '1') {
+                \App\Services\MediaStorage::delete($adminUser->foto);
                 $adminUser->foto = null;
             } elseif ($request->filled('foto_base64') && preg_match('/^data:image\/(png|jpeg|jpg|webp);base64,/', $request->foto_base64, $matches)) {
                 $ext = $matches[1] === 'jpeg' ? 'jpg' : $matches[1];
                 $rawBase64 = substr($request->foto_base64, strpos($request->foto_base64, ',') + 1);
                 $binary = base64_decode($rawBase64, true);
                 if ($binary !== false) {
+                    \App\Services\MediaStorage::delete($adminUser->foto);
                     $filename = 'admin_' . $adminUser->id_user . '_' . time() . '.' . $ext;
-                    \Illuminate\Support\Facades\Storage::disk('public')->put('profiles/' . $filename, $binary);
+                    $mime = 'image/' . ($ext === 'jpg' ? 'jpeg' : $ext);
+                    \App\Services\MediaStorage::storeBinary($binary, 'profiles/' . $filename, $mime);
                     $adminUser->foto = '/storage/profiles/' . $filename;
                 }
             }

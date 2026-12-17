@@ -136,17 +136,13 @@ class AuthController extends Controller
 
         try {
             if ($request->boolean('remove_foto')) {
-                if ($user->foto && Storage::disk('public')->exists($user->foto)) {
-                    Storage::disk('public')->delete($user->foto);
-                }
+                \App\Services\MediaStorage::delete($user->foto);
                 $user->foto = null;
             } elseif ($request->hasFile('foto')) {
                 // Hapus foto lama jika ada
-                if ($user->foto && Storage::disk('public')->exists($user->foto)) {
-                    Storage::disk('public')->delete($user->foto);
-                }
+                \App\Services\MediaStorage::delete($user->foto);
 
-                $path = $request->file('foto')->store('foto_profil', 'public');
+                $path = \App\Services\MediaStorage::storeUploadedFile($request->file('foto'), 'foto_profil');
                 $data['foto'] = $path;
             }
 

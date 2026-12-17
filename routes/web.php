@@ -10,7 +10,13 @@ use App\Http\Controllers\Admin\PollingArsipController;
 use App\Http\Controllers\Admin\PollingController;
 use App\Http\Controllers\Admin\ProfilController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
+
+// Fallback serve media upload (untuk container Vercel yang tidak memiliki storage symlink / disk persisten)
+Route::get('/storage/{path}', [MediaController::class, 'show'])
+    ->where('path', '.*')
+    ->name('media.show');
 
 // Halaman utama diarahkan ke Login User (Sivitas DTEDI)
 Route::get('/', function () {
